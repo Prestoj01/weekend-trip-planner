@@ -31,6 +31,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: /sample trip/i }).click();
       await expect(page.locator('.forecast li').first()).toBeVisible();
       await expect(page.locator('.suggestions').getByText('Asheville Art Museum')).toBeVisible();
+      // The map is lazy-loaded; scan once it's in so results don't depend on timing.
+      await expect(page.locator('.leaflet-control-attribution')).toBeVisible();
       await audit(page, `trip/${scheme}`);
 
       await page.locator('.day').first().getByRole('button', { name: '+ Add activity' }).click();

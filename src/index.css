@@ -2403,3 +2403,14 @@ main {
   border-radius: var(--radius-sm);
   animation: shiver 4s 1;
 }
+
+/* Map attribution: opaque, on-palette and AA-contrast in both modes (Leaflet's default is
+   translucent white with blue links, which fails contrast over the dusk-tinted map). */
+.map .leaflet-control-attribution {
+  background: rgb(255 249 239 / 0.96);
+  color: #3d2c4d;
+  font-size: 11px;
+}
+.map .leaflet-control-attribution a {
+  color: #8f3f57;
+}
