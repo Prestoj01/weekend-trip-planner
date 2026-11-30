@@ -31,6 +31,25 @@ test('plans a weekend automatically, with undo', async ({ page }) => {
   await expect(page.locator('.activity')).toHaveCount(0);
 });
 
+test('a hand-edited share link with bad data still renders', async ({ page }) => {
+  const lz = (await import('lz-string')).default;
+  const trip = {
+    id: 'x',
+    name: 'Odd Link',
+    destination: { name: 'Asheville', lat: 35.6, lon: -82.55 },
+    startDate: '2026-12-04',
+    endDate: '2026-12-06',
+    travelers: 2,
+    packing: [],
+    createdAt: 0,
+    updatedAt: 0,
+    activities: [{ id: 'a', date: '2026-12-04', title: 'Mystery stop', category: 'zzz', time: 'noon' }],
+  };
+  await page.goto(`./#/share/${lz.compressToEncodedURIComponent(JSON.stringify(trip))}`);
+  await expect(page.getByText('Mystery stop')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
 test.describe('sample trip', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('./');

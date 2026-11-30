@@ -2345,3 +2345,33 @@ main {
   background-size: 200% 100%;
   animation: wx-fog 12s ease-in-out infinite alternate;
 }
+
+/* ---------- Crash screen ---------- */
+.crash {
+  max-width: 560px;
+  margin: var(--space-8) auto;
+  text-align: center;
+}
+.crash h1 {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-3);
+}
+.crash p {
+  color: var(--muted);
+}
+.crash .actions {
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+.crash-details {
+  margin-top: var(--space-5);
+  text-align: left;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.crash-details pre {
+  white-space: pre-wrap;
+  background: var(--bg);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+}

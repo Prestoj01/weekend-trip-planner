@@ -1,3 +1,4 @@
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Home } from './components/Home';
 import { useToast } from './components/Toast';
 import { TripView } from './components/TripView';
@@ -101,7 +102,7 @@ export default function App() {
         )}
       </nav>
       <div className="page" key={route.join('/')}>
-        {content}
+        <ErrorBoundary onHome={() => navigate('/')}>{content}</ErrorBoundary>
       </div>
       <footer className="footer">
         Weather by <a href="https://open-meteo.com/">Open-Meteo</a> · Maps &amp; places by{' '}

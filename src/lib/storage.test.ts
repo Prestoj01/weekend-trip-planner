@@ -39,3 +39,32 @@ describe('compact share format', () => {
     expect(decodeTrip('2.garbage')).toBeNull();
   });
 });
+
+describe('normalizeTrip', () => {
+  it('repairs malformed optional fields instead of crashing later', () => {
+    const trip = sampleTrip();
+    const bad = {
+      ...trip,
+      travelers: -3,
+      activities: [
+        {
+          id: 'a',
+          date: trip.startDate,
+          title: 'Mystery',
+          category: 'zzz',
+          time: '9am',
+          cost: 'lots',
+          location: { lat: 'x' },
+        },
+      ],
+    };
+    const fixed = decodeTrip(encodeTrip(bad as never))!;
+    expect(fixed.travelers).toBe(1);
+    expect(fixed.activities[0]).toMatchObject({
+      category: 'other',
+      time: undefined,
+      cost: undefined,
+      location: undefined,
+    });
+  });
+});

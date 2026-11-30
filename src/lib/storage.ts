@@ -40,12 +40,35 @@ export function isTrip(v: unknown): v is Trip {
   );
 }
 
+const CATEGORIES = new Set(['sight', 'outdoors', 'food', 'other']);
+
+/**
+ * Repair the optional fields of a structurally valid trip (from storage or a share link) so a
+ * hand-edited or older link can't crash rendering: unknown categories become "other", and
+ * malformed times, costs and locations are dropped.
+ */
+export function normalizeTrip(trip: Trip): Trip {
+  return {
+    ...trip,
+    travelers: isNum(trip.travelers) && trip.travelers >= 1 ? Math.min(20, Math.round(trip.travelers)) : 1,
+    activities: trip.activities.map((a) => ({
+      ...a,
+      category: CATEGORIES.has(a.category) ? a.category : 'other',
+      time: typeof a.time === 'string' && /^\d{2}:\d{2}$/.test(a.time) ? a.time : undefined,
+      cost: isNum(a.cost) && a.cost >= 0 ? a.cost : undefined,
+      notes: typeof a.notes === 'string' ? a.notes : undefined,
+      location: isObj(a.location) && isNum(a.location.lat) && isNum(a.location.lon) ? a.location : undefined,
+    })),
+    packing: trip.packing.map((p) => ({ ...p, packed: p.packed === true })),
+  };
+}
+
 export function loadTrips(): Trip[] {
   try {
     const raw = localStorage.getItem(TRIPS_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isTrip) : [];
+    return Array.isArray(parsed) ? parsed.filter(isTrip).map(normalizeTrip) : [];
   } catch {
     return [];
   }
@@ -70,12 +93,12 @@ export function decodeTrip(data: string): Trip | null {
       const json = decompressFromEncodedURIComponent(data.slice(2));
       if (!json) return null;
       const trip = unpackTrip(JSON.parse(json) as Packed);
-      return isTrip(trip) ? trip : null;
+      return isTrip(trip) ? normalizeTrip(trip) : null;
     }
     const json = decompressFromEncodedURIComponent(data);
     if (!json) return null;
     const parsed: unknown = JSON.parse(json);
-    return isTrip(parsed) ? parsed : null;
+    return isTrip(parsed) ? normalizeTrip(parsed) : null;
   } catch {
     return null;
   }
