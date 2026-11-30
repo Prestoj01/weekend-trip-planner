@@ -337,7 +337,7 @@ function ActivityRow({
               className="pin"
               onClick={() => onFocus(a)}
               title="Show on map"
-              aria-label={`Show ${a.title} on map`}
+              aria-label={`${pin}: show ${a.title} on the map`}
             >
               {pin}
             </button>

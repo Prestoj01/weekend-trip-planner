@@ -280,7 +280,7 @@ export function TripView({ trip, onChange, actions }: Props) {
           />
         </div>
         <aside className="col-side">
-          <Suspense fallback={<div className="map-wrap map-loading skeleton" aria-label="Loading map" />}>
+          <Suspense fallback={<div className="map-wrap map-loading skeleton" role="status" aria-label="Loading map" />}>
             <TripMap
               destination={trip.destination}
               days={days}
