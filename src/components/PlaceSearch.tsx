@@ -25,6 +25,8 @@ export function PlaceSearch({ id, value, onChange }: Props) {
       return;
     }
     if (query.trim().length < 2) return;
+    // The box already shows the chosen place: nothing to search for.
+    if (value && query === placeLabel(value)) return;
     const ctrl = new AbortController();
     const timer = setTimeout(() => {
       setStatus('loading');
@@ -41,7 +43,7 @@ export function PlaceSearch({ id, value, onChange }: Props) {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [query]);
+  }, [query, value]);
 
   const choose = (p: Place) => {
     skipNext.current = true;

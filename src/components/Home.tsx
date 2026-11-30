@@ -150,10 +150,19 @@ export function Home({ trips, onCreate, onDelete }: Props) {
               or explore a sample trip
             </button>
           </div>
+          <p className="compare-cta">
+            Not sure where to go? <a href="#/compare">Compare destinations by this weekend's weather</a>
+          </p>
         </form>
 
         <figure className="preview tilt" ref={previewRef}>
-          <Itinerary dayOffset={1} days={[addDays(preview.startDate, 1)]} activities={preview.activities} forecast={[]} unit="F" />
+          <Itinerary
+            dayOffset={1}
+            days={[addDays(preview.startDate, 1)]}
+            activities={preview.activities}
+            forecast={[]}
+            unit="F"
+          />
           <figcaption className="muted small">
             A Saturday from the sample trip, rendered by the real planner.
           </figcaption>
@@ -188,12 +197,7 @@ function TripCard({ trip: t, index, onDelete }: { trip: Trip; index: number; onD
           {formatRange(t.startDate, t.endDate)} · {t.activities.length} {t.activities.length === 1 ? 'plan' : 'plans'}
         </p>
       </a>
-      <button
-        className="icon-btn"
-        aria-label={`Delete ${t.name}`}
-        title="Delete trip"
-        onClick={() => onDelete(t.id)}
-      >
+      <button className="icon-btn" aria-label={`Delete ${t.name}`} title="Delete trip" onClick={() => onDelete(t.id)}>
         <X size={16} strokeWidth={ICON_STROKE} aria-hidden />
       </button>
     </li>

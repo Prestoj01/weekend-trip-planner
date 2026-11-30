@@ -51,3 +51,20 @@ describe('rankDestinations', () => {
     expect(r.reason).toContain('one rough day');
   });
 });
+
+describe('estimateDrive (via rankDestinations)', () => {
+  it('is in the right ballpark for real city pairs and never scores below zero', async () => {
+    const { estimateDrive } = await import('./travel');
+    const atlanta = { lat: 33.749, lon: -84.388 };
+    // Real-world: Chattanooga ~1 h 50, Asheville ~3 h 20, Charleston ~4 h 50.
+    expect(estimateDrive(atlanta, { lat: 35.0456, lon: -85.3097 }).minutes).toBeGreaterThan(100);
+    expect(estimateDrive(atlanta, { lat: 35.0456, lon: -85.3097 }).minutes).toBeLessThan(150);
+    expect(estimateDrive(atlanta, { lat: 35.6009, lon: -82.554 }).minutes).toBeLessThan(230);
+    expect(estimateDrive(atlanta, { lat: 32.7765, lon: -79.9311 }).minutes).toBeLessThan(330);
+    const [far] = rankDestinations([{ place: { name: 'Stormy and far', lat: 20, lon: 0 }, days: [day(95)] }], {
+      lat: 0,
+      lon: 0,
+    });
+    expect(far.score).toBe(0);
+  });
+});

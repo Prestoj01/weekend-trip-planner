@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, forecastFixture, test } from './fixtures';
 
 test('creates a trip from a destination search', async ({ page }) => {
   await page.goto('./');
@@ -48,6 +48,31 @@ test('a hand-edited share link with bad data still renders', async ({ page }) =>
   await page.goto(`./#/share/${lz.compressToEncodedURIComponent(JSON.stringify(trip))}`);
   await expect(page.getByText('Mystery stop')).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('compares destinations by weekend weather and drive time', async ({ page }) => {
+  // Same mild forecast everywhere except stormy Savannah, so drive time decides the rest.
+  await page.unroute('https://api.open-meteo.com/**');
+  await page.route('https://api.open-meteo.com/**', (r) => {
+    const lat = Number(new URL(r.request().url()).searchParams.get('latitude'));
+    const f = forecastFixture();
+    f.daily.weather_code = f.daily.weather_code.map(() => (Math.abs(lat - 32.08) < 0.05 ? 95 : 1));
+    f.daily.temperature_2m_max = f.daily.temperature_2m_max.map(() => 22);
+    return r.fulfill({ json: f });
+  });
+  await page.goto('./');
+  await page.getByRole('link', { name: /Compare destinations/ }).click();
+  await expect(page.getByRole('heading', { name: 'Where should I go this weekend?' })).toBeVisible();
+  await page.getByRole('button', { name: /Try an example/ }).click();
+
+  const cards = page.locator('.ranked-card');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.first().getByRole('heading')).toHaveText('Chattanooga');
+  await expect(cards.last().getByRole('heading')).toHaveText('Savannah');
+  await expect(cards.first()).toContainText(/drive/);
+
+  await cards.first().getByRole('button', { name: 'Plan this trip' }).click();
+  await expect(page.getByRole('textbox', { name: 'Trip name' })).toHaveValue('Weekend in Chattanooga');
 });
 
 test.describe('sample trip', () => {

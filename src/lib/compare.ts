@@ -60,7 +60,7 @@ export function rankDestinations(candidates: Candidate[], from?: { lat: number; 
         days,
         drive,
         weatherScore: Math.round(weatherScore),
-        score: Math.round(weatherScore - penalty),
+        score: Math.max(0, Math.round(weatherScore - penalty)),
         reason: parts.join(' · '),
       };
     })

@@ -39,6 +39,13 @@ for (const scheme of ['light', 'dark'] as const) {
       await audit(page, `activity-form/${scheme}`);
     });
 
+    test('compare page with results', async ({ page }) => {
+      await page.goto('./#/compare');
+      await page.getByRole('button', { name: /Try an example/ }).click();
+      await expect(page.locator('.ranked-card')).toHaveCount(4);
+      await audit(page, `compare/${scheme}`);
+    });
+
     test('shared trip view', async ({ page }) => {
       await page.goto('./');
       await page.getByRole('button', { name: /sample trip/i }).click();

@@ -1,3 +1,4 @@
+import { ComparePage } from './components/ComparePage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Home } from './components/Home';
 import { useToast } from './components/Toast';
@@ -73,6 +74,8 @@ export default function App() {
     ) : (
       <NotFound message="This share link looks broken or incomplete." />
     );
+  } else if (page === 'compare') {
+    content = <ComparePage onCreate={upsert} />;
   } else {
     content = (
       <Home
