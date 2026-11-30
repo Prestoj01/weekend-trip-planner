@@ -12,10 +12,12 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 
 **Planning**
 
+- **Where should I go this weekend?** Compare up to five cities. They're ranked by the weekend forecast and the drive time from where you are, and the winner becomes a trip in one click.
 - **Plan my weekend.** One click fills open time slots from nearby places. The arrival day starts mid-afternoon and the departure day ends after lunch. Rainy days get indoor picks, and consecutive stops are chosen close together. It runs on plain rules, with no AI service.
 - **Itinerary.** Days are laid out as ticket stubs. Stops have times, costs and notes, and the app estimates the walk or drive time between them.
 - **Drag and drop.** Stops can be moved between days, or reordered within a day while the time slots stay put. Works with mouse, touch and keyboard.
-- **Things to do nearby.** Sights, outdoors spots, and food and drink come from OpenStreetMap, with notable places (those with a Wikipedia link) ranked first. Results are cached per city and fail over across mirrors. The sample trip still works when the service is down.
+- **Things to do nearby.** Sights and outdoor spots come from Wikipedia, and food and drink from Photon; both are fast. Richer OpenStreetMap (Overpass) data is merged in when the public servers respond. Results are cached per city, and the sample trip works even if every source is down.
+- **Opening hours.** Suggestions show the day's hours (for example "Closed Mondays"), stops warn when you've planned them while closed, and the planner avoids closed places.
 - **Map.** Each day's route draws itself in that day's colour, and a marker travels it stop to stop.
 - **Weather.** A 16-day forecast with sunrise and sunset. Each tile animates its conditions: rain, snow, fog, sun rays or lightning.
 - **Packing list.** Suggests items from the forecast, stamps "PACKED" on checked items, and sets off confetti when everything is packed.
@@ -40,12 +42,14 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 
 ## Engineering notes
 
-- **No backend, no keys.** All data comes from free, keyless APIs: [Open-Meteo](https://open-meteo.com) for geocoding and forecasts, and the [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) for places. Trips are stored in `localStorage`. The whole site is static files on GitHub Pages, so it costs nothing to run and has no secrets to leak.
+- **No backend, no keys.** All data comes from free, keyless APIs: [Open-Meteo](https://open-meteo.com) for geocoding and forecasts; for places, [Wikipedia geosearch](https://www.mediawiki.org/wiki/Extension:GeoData), [Photon](https://photon.komoot.io) and the [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API). Trips are stored in `localStorage`. The whole site is static files on GitHub Pages, so it costs nothing to run and has no secrets to leak.
 - **Two share formats.** The full format is `lz-string`-compressed JSON. A compact positional format (`2.` prefix) is about 70% shorter, which keeps the ticket's QR code scannable. `decodeTrip` reads both and validates the structure.
 - **Pure, tested core.** Planning, drag-and-drop moves, travel estimates, rescheduling, budget, `.ics` export, share encoding and the suggestion cache are all plain functions in `src/lib`, covered by Vitest.
 - **End-to-end tests.** Playwright runs on desktop and mobile against the production build. Open-Meteo, Overpass and map tiles are mocked, so runs are fast and deterministic. The suite covers trip creation, the planner, drag and drop (mouse and keyboard), undo, the share round trip, OpenStreetMap outages, offline reloads, and decoding the ticket's QR code with `jsQR`.
 - **Performance.** Leaflet and the ticket renderer load on demand (the main bundle is about 89 KB gzipped). Decorative animation pauses when scrolled out of view.
-- **Accessibility.** The app supports keyboard drag-and-drop, the ARIA combobox pattern, `prefers-reduced-motion`, and WCAG AA colour contrast, which was checked for every palette pair, including the tinted weather tiles.
+- **Accessibility.** axe (WCAG 2.1 AA) scans every page in light and dusk modes in CI. The app also supports keyboard drag-and-drop, the ARIA combobox pattern and `prefers-reduced-motion`.
+- **Resilience.** An error boundary shows a friendly crash screen with a backup download, and stored or shared trips are validated and repaired on load. A live smoke test (`LIVE=1 npx playwright test e2e/live.spec.ts`) checks the real APIs.
+- **Opening hours parser.** A small parser covers the common forms of OpenStreetMap's `opening_hours` syntax; anything it can't read is treated as unknown instead of guessed.
 - **Generated assets.** The social preview image, the PWA icons and the media in this README are rendered from the real UI by Playwright (`MEDIA=1`), so they stay in sync with the design.
 
 | Concern | Choice                                                                         |
