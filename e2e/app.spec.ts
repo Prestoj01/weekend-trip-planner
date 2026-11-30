@@ -133,6 +133,23 @@ test.describe('sample trip', () => {
     await expect(page.getByText('Biltmore Estate').first()).toBeVisible();
   });
 
+  test('shows opening hours and warns when a stop is planned while closed', async ({ page }) => {
+    const suggestions = page.locator('.suggestions');
+    await expect(suggestions.getByText(/Open 11 AM–6 PM Fri/)).toBeVisible();
+    await suggestions.getByRole('button', { name: 'Add Asheville Art Museum' }).click();
+
+    const friday = page.locator('.day').first();
+    await friday.getByRole('button', { name: 'Edit Asheville Art Museum' }).click();
+    await friday.getByLabel('Time').fill('09:00');
+    await friday.getByRole('button', { name: 'Save' }).click();
+    await expect(friday.getByRole('note')).toHaveText(/Closed at 9:00 AM — opens 11 AM/);
+
+    await friday.getByRole('button', { name: 'Edit Asheville Art Museum' }).click();
+    await friday.getByLabel('Time').fill('13:00');
+    await friday.getByRole('button', { name: 'Save' }).click();
+    await expect(friday.getByRole('note')).toHaveCount(0);
+  });
+
   test('deleting an activity can be undone', async ({ page }) => {
     const friday = page.locator('.day').first();
     await friday.getByRole('button', { name: 'Edit Check in downtown' }).click();

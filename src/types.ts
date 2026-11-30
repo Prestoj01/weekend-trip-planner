@@ -21,6 +21,8 @@ export interface Activity {
   cost?: number;
   category: ActivityCategory;
   location?: { lat: number; lon: number };
+  /** OpenStreetMap opening_hours, when known (see lib/hours.ts). */
+  hours?: string;
 }
 
 export interface PackingItem {
@@ -71,6 +73,8 @@ export interface Suggestion {
   notable: boolean;
   /** Small image URL (from Wikipedia), when available. */
   photo?: string;
+  /** OpenStreetMap opening_hours, when known. */
+  hours?: string;
 }
 
 export type TempUnit = 'F' | 'C';

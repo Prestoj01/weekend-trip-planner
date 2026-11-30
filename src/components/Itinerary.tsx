@@ -31,6 +31,7 @@ import { describeWeather, formatTemp } from '../lib/weather';
 import type { Activity, DailyWeather, TempUnit } from '../types';
 import { ActivityForm } from './ActivityForm';
 import { CategoryIcon, ICON_STROKE, WeatherIcon } from './icons';
+import { ClosedWarning } from './Hours';
 import { useToast } from './Toast';
 
 interface Props {
@@ -344,6 +345,7 @@ function ActivityRow({
           )}
         </div>
         {a.notes && <p className="activity-notes">{a.notes}</p>}
+        <ClosedWarning hours={a.hours} date={a.date} time={a.time} />
       </div>
       {a.cost !== undefined && <span className="activity-cost">{formatMoney(a.cost)}</span>}
       {editable && (

@@ -64,6 +64,7 @@ export function TripView({ trip, onChange, actions }: Props) {
       title: s.name,
       category: s.category,
       location: { lat: s.lat, lon: s.lon },
+      hours: s.hours,
     };
     update({ activities: [...trip.activities, activity] });
     setHighlightIds([activity.id]);

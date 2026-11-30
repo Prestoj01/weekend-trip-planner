@@ -32,6 +32,7 @@ export function ActivityForm({ initial, date, days, onSave, onCancel, onDelete }
       notes: notes.trim() || undefined,
       category,
       location: initial?.location,
+      hours: initial?.hours,
     });
   };
 

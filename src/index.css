@@ -2375,3 +2375,31 @@ main {
   padding: var(--space-3);
   border-radius: var(--radius-sm);
 }
+
+/* ---------- Opening hours ---------- */
+.hours-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+}
+.hours-line.closed {
+  color: var(--danger);
+  font-weight: 600;
+}
+.closed-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding: 1px var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border-radius: var(--radius-sm);
+  animation: shiver 4s 1;
+}

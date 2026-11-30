@@ -6,6 +6,7 @@ import { formatDistance } from '../lib/geo';
 import { Check, Plus, Star } from 'lucide-react';
 import type { Place, Suggestion } from '../types';
 import { CategoryIcon, ICON_STROKE } from './icons';
+import { HoursLine } from './Hours';
 
 type Category = 'sight' | 'outdoors' | 'food';
 const TABS: { id: Category; label: string }[] = [
@@ -128,6 +129,7 @@ export function Suggestions({
                     <span className="muted">
                       {s.kind} · {formatDistance(s.distanceKm)}
                     </span>
+                    <HoursLine hours={s.hours} date={targetDay} />
                   </button>
                   <button
                     className={added ? 'btn ghost small added' : 'btn ghost small'}

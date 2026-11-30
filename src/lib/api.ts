@@ -138,6 +138,7 @@ export function toSuggestions(
       lon,
       distanceKm: haversineKm(origin.lat, origin.lon, lat, lon),
       notable: Boolean(tags.wikidata || tags.wikipedia),
+      hours: tags.opening_hours,
     });
   }
   out.sort((a, b) => Number(b.notable) - Number(a.notable) || a.distanceKm - b.distanceKm);
@@ -338,6 +339,7 @@ export function mergeSuggestions(...lists: Suggestion[][]): Suggestion[] {
     if (dupe) {
       dupe.notable ||= s.notable;
       dupe.photo ??= s.photo;
+      dupe.hours ??= s.hours;
       continue;
     }
     out.push({ ...s });

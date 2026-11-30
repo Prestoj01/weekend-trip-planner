@@ -57,6 +57,7 @@ export function normalizeTrip(trip: Trip): Trip {
       time: typeof a.time === 'string' && /^\d{2}:\d{2}$/.test(a.time) ? a.time : undefined,
       cost: isNum(a.cost) && a.cost >= 0 ? a.cost : undefined,
       notes: typeof a.notes === 'string' ? a.notes : undefined,
+      hours: typeof a.hours === 'string' ? a.hours : undefined,
       location: isObj(a.location) && isNum(a.location.lat) && isNum(a.location.lon) ? a.location : undefined,
     })),
     packing: trip.packing.map((p) => ({ ...p, packed: p.packed === true })),

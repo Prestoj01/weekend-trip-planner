@@ -1,6 +1,7 @@
 import type { Activity, ActivityCategory, DailyWeather, Suggestion } from '../types';
 import { haversineKm } from './geo';
 import { newId } from './storage';
+import { openStatus } from './hours';
 import { isRainy, isSnowy } from './weather';
 
 export type PlaceCategory = Exclude<ActivityCategory, 'other'>;
@@ -80,7 +81,8 @@ export function planWeekend({
 
       const candidates = slot.kind === 'meal' ? pool.food : [...pool.sight, ...pool.outdoors];
       const pick = candidates
-        .filter((s) => !used.has(s.name.toLowerCase()))
+        // Skip places known to be closed then; unknown hours are fine.
+        .filter((s) => !used.has(s.name.toLowerCase()) && openStatus(s.hours, date, slot.time) !== 'closed')
         .map((s) => ({ s, v: score(s, near, slot.kind === 'explore' ? wet : null) }))
         .sort((a, b) => b.v - a.v)[0]?.s;
       if (!pick) continue;
@@ -94,6 +96,7 @@ export function planWeekend({
         title: slot.label ? `${slot.label} at ${pick.name}` : pick.name,
         category: pick.category,
         location: { lat: pick.lat, lon: pick.lon },
+        hours: pick.hours,
         notes: wet && slot.kind === 'explore' ? 'Indoor pick for a wet day' : undefined,
       });
     }

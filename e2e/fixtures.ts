@@ -60,7 +60,7 @@ export const overpassFixture = {
       id: 2,
       lat: 35.5951,
       lon: -82.5515,
-      tags: { name: 'Asheville Art Museum', tourism: 'museum', wikidata: 'Q2' },
+      tags: { name: 'Asheville Art Museum', tourism: 'museum', wikidata: 'Q2', opening_hours: 'We-Mo 11:00-18:00' },
     },
     { type: 'node', id: 3, lat: 35.5873, lon: -82.5672, tags: { name: 'River Arts District', tourism: 'attraction' } },
     { type: 'node', id: 4, lat: 35.596, lon: -82.556, tags: { name: 'Pack Square Park', leisure: 'park' } },
@@ -69,7 +69,7 @@ export const overpassFixture = {
       id: 5,
       lat: 35.593,
       lon: -82.55,
-      tags: { name: 'Curate', amenity: 'restaurant', cuisine: 'spanish' },
+      tags: { name: 'Curate', amenity: 'restaurant', cuisine: 'spanish', opening_hours: 'Tu-Su 11:30-22:00; Mo off' },
     },
     { type: 'node', id: 6, lat: 35.5945, lon: -82.553, tags: { name: 'Double D Coffee', amenity: 'cafe' } },
     {

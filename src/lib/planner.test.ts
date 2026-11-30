@@ -78,3 +78,21 @@ describe('planWeekend', () => {
     expect(plan.map((a) => a.time)).toEqual(['12:30', '14:30', '19:00']);
   });
 });
+
+describe('planWeekend and opening hours', () => {
+  it('skips places known to be closed at the slot time', () => {
+    // 2026-11-28 is a Saturday.
+    const closedSat = { ...place('Art Museum', 'sight', 'museum', 0.01, true), hours: 'Mo-Fr 10:00-17:00; Sa,Su off' };
+    const lateOpener = { ...place('Late Gallery', 'sight', 'gallery', 0.011, true), hours: 'Mo-Su 13:00-20:00' };
+    const plan = planWeekend({
+      days: ['2026-11-28'],
+      forecast: [wx('2026-11-28', 63)],
+      pool: { ...pool, sight: [closedSat, lateOpener, ...pool.sight.slice(1)] },
+      existing: [],
+    });
+    expect(plan.some((a) => a.title === 'Art Museum')).toBe(false);
+    const gallery = plan.find((a) => a.title === 'Late Gallery');
+    expect(gallery?.time).toBe('14:30');
+    expect(gallery?.hours).toBe('Mo-Su 13:00-20:00');
+  });
+});
