@@ -69,6 +69,8 @@ export interface Suggestion {
   lon: number;
   distanceKm: number;
   notable: boolean;
+  /** Small image URL (from Wikipedia), when available. */
+  photo?: string;
 }
 
 export type TempUnit = 'F' | 'C';

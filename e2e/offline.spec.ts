@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { forecastFixture, geocodeFixture, overpassFixture } from './fixtures';
+import { forecastFixture, geocodeFixture, overpassFixture, photonFixture, wikiFixture } from './fixtures';
 
 test.use({ serviceWorkers: 'allow' });
 
@@ -9,6 +9,8 @@ test('saved trips open with no connection', async ({ page, context }, info) => {
   await context.route('https://geocoding-api.open-meteo.com/**', (r) => r.fulfill({ json: geocodeFixture }));
   await context.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: forecastFixture() }));
   await context.route(/overpass/, (r) => r.fulfill({ json: overpassFixture }));
+  await context.route(/wikipedia\.org/, (r) => r.fulfill({ json: wikiFixture }));
+  await context.route(/photon\.komoot\.io/, (r) => r.fulfill({ json: photonFixture }));
   await context.route(/tile\.openstreetmap\.org/, (r) => r.fulfill({ status: 204 }));
 
   await page.goto('./');

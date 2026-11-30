@@ -64,13 +64,17 @@ export async function fetchForecast(lat: number, lon: number, signal?: AbortSign
   };
 }
 
+// Public Overpass servers are volunteer-run and often overloaded (16-40 s responses were
+// measured from a browser in Nov 2026), so they're tried one at a time with generous timeouts
+// while faster sources answer first (see loadSuggestions).
 const OVERPASS_ENDPOINTS = [
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
 ];
 /** Give up on a slow mirror and try the next one. */
-const OVERPASS_TIMEOUT_MS = 12_000;
+const OVERPASS_TIMEOUT_MS = 30_000;
 
 const CATEGORY_QUERIES: Record<Exclude<ActivityCategory, 'other'>, { radiusM: number; filters: string[] }> = {
   sight: {
@@ -193,27 +197,219 @@ function writeCache(key: string, items: Suggestion[], now: number) {
   }
 }
 
+// ---------- Fast sources ----------
+
+const OUTDOOR_WORDS =
+  /\b(park|garden|gardens|trail|mountain|peak|lake|river|falls|waterfall|forest|beach|nature|reserve|canyon|island|arboretum|botanical|viewpoint|overlook|hill|creek|bay|wilderness|greenway)\b/i;
+const SIGHT_WORDS =
+  /\b(museum|gallery|church|cathedral|basilica|chapel|temple|mosque|synagogue|theat(?:re|er)|historic|monument|memorial|landmark|bridge|castle|fort|zoo|aquarium|library|market|plaza|statue|tower|lighthouse|attraction|opera|concert hall|amphitheat(?:re|er)|district|mansion|estate|observatory|planetarium|cemetery)\b/i;
+const NOT_A_SIGHT =
+  /\b(office|courthouse|court|company|corporation|school|university|college|hospital|station|airport|highway|interstate|road|street|apartment|condominium|hotel|bank|headquarters|skyscraper|neighborhood|census|county|city|town|village|unincorporated|radio|television|newspaper|sports team|band)\b/i;
+
+interface WikiPage {
+  pageid: number;
+  title: string;
+  description?: string;
+  coordinates?: { lat: number; lon: number }[];
+  thumbnail?: { source: string };
+}
+
+/** Classify a Wikipedia place by its short description; null if it isn't something to visit. */
+export function classifyWikiPlace(
+  title: string,
+  description = '',
+): { category: 'sight' | 'outdoors'; kind: string } | null {
+  const text = `${title} ${description}`;
+  const outdoor = text.match(OUTDOOR_WORDS);
+  if (outdoor) return { category: 'outdoors', kind: outdoor[1].toLowerCase() };
+  const sight = text.match(SIGHT_WORDS);
+  if (!sight) return null;
+  // "Historic building" is worth a look; a plain office tower or courthouse isn't.
+  if (NOT_A_SIGHT.test(description) && !/historic/i.test(description)) return null;
+  return { category: 'sight', kind: sight[1].toLowerCase() };
+}
+
+/** Notable sights and outdoor spots near a point, via Wikipedia's geosearch (fast, keyless, CORS-enabled). */
+export async function fetchWikipediaPlaces(
+  category: 'sight' | 'outdoors',
+  origin: { lat: number; lon: number },
+  signal?: AbortSignal,
+): Promise<Suggestion[]> {
+  const url = new URL('https://en.wikipedia.org/w/api.php');
+  url.search = new URLSearchParams({
+    action: 'query',
+    format: 'json',
+    origin: '*',
+    generator: 'geosearch',
+    ggscoord: `${origin.lat}|${origin.lon}`,
+    ggsradius: '10000',
+    ggslimit: '100',
+    prop: 'coordinates|description|pageimages',
+    piprop: 'thumbnail',
+    pithumbsize: '240',
+  }).toString();
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`Wikipedia responded ${res.status}`);
+  const data = (await res.json()) as { query?: { pages?: Record<string, WikiPage> } };
+  const out: Suggestion[] = [];
+  for (const page of Object.values(data.query?.pages ?? {})) {
+    const c = page.coordinates?.[0];
+    const cls = classifyWikiPlace(page.title, page.description);
+    if (!c || !cls || cls.category !== category) continue;
+    out.push({
+      id: `wiki/${page.pageid}`,
+      name: page.title.replace(/ \(.*\)$/, ''),
+      kind: cls.kind,
+      category,
+      lat: c.lat,
+      lon: c.lon,
+      distanceKm: haversineKm(origin.lat, origin.lon, c.lat, c.lon),
+      notable: true,
+      photo: page.thumbnail?.source,
+    });
+  }
+  return out.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 30);
+}
+
+const PHOTON_FOOD: [query: string, tag: string][] = [
+  ['restaurant', 'amenity:restaurant'],
+  ['cafe', 'amenity:cafe'],
+  ['bar', 'amenity:bar'],
+  ['pub', 'amenity:pub'],
+];
+
+/** Restaurants, cafés and bars near a point via Photon (komoot's free OSM search). */
+export async function fetchPhotonFood(
+  origin: { lat: number; lon: number },
+  signal?: AbortSignal,
+): Promise<Suggestion[]> {
+  const d = 0.03; // ~3 km box
+  const bbox = [origin.lon - d, origin.lat - d, origin.lon + d, origin.lat + d].map((n) => n.toFixed(4)).join(',');
+  const results = await Promise.allSettled(
+    PHOTON_FOOD.map(async ([q, tag]) => {
+      const url = new URL('https://photon.komoot.io/api/');
+      url.search = new URLSearchParams({
+        q,
+        lat: String(origin.lat),
+        lon: String(origin.lon),
+        limit: '15',
+        osm_tag: tag,
+        bbox,
+      }).toString();
+      const res = await fetch(url, { signal });
+      if (!res.ok) throw new Error(`Photon responded ${res.status}`);
+      return ((await res.json()) as { features: PhotonFeature[] }).features;
+    }),
+  );
+  if (results.every((r) => r.status === 'rejected')) throw new Error('Photon unavailable');
+  const out: Suggestion[] = [];
+  for (const r of results) {
+    if (r.status !== 'fulfilled') continue;
+    for (const f of r.value) {
+      const [lon, lat] = f.geometry.coordinates;
+      if (!f.properties.name) continue;
+      out.push({
+        id: `photon/${f.properties.osm_type}${f.properties.osm_id}`,
+        name: f.properties.name,
+        kind: f.properties.osm_value.replace(/_/g, ' '),
+        category: 'food',
+        lat,
+        lon,
+        distanceKm: haversineKm(origin.lat, origin.lon, lat, lon),
+        notable: false,
+      });
+    }
+  }
+  return out;
+}
+
+interface PhotonFeature {
+  geometry: { coordinates: [number, number] };
+  properties: { name?: string; osm_type: string; osm_id: number; osm_value: string };
+}
+
+/** Combine sources: dedupe by name or by being within ~60 m, keep photos, notable first then nearest. */
+export function mergeSuggestions(...lists: Suggestion[][]): Suggestion[] {
+  const out: Suggestion[] = [];
+  for (const s of lists.flat()) {
+    const dupe = out.find(
+      (o) => o.name.toLowerCase() === s.name.toLowerCase() || haversineKm(o.lat, o.lon, s.lat, s.lon) < 0.06,
+    );
+    if (dupe) {
+      dupe.notable ||= s.notable;
+      dupe.photo ??= s.photo;
+      continue;
+    }
+    out.push({ ...s });
+  }
+  out.sort((a, b) => Number(b.notable) - Number(a.notable) || a.distanceKm - b.distanceKm);
+  return out.slice(0, 30);
+}
+
+type Settled = { ok: true; items: Suggestion[] } | { ok: false; error: unknown };
+const settle = (p: Promise<Suggestion[]>): Promise<Settled> =>
+  p.then(
+    (items) => ({ ok: true as const, items }),
+    (error: unknown) => ({ ok: false as const, error }),
+  );
+const sleep = (ms: number) => new Promise<null>((r) => setTimeout(r, ms));
+
+/** How long to wait for Overpass before showing the fast source's results. */
+export const OVERPASS_GRACE_MS = 4000;
+
 /**
- * Suggestions with resilience: fresh cache → live Overpass (cached on success) →
- * `fallback` (e.g. bundled places for the sample trip) → stale cache → error.
+ * Suggestions with resilience and speed:
+ * 1. fresh cache;
+ * 2. Overpass (the richest data) if it answers within OVERPASS_GRACE_MS, merged with the fast source;
+ * 3. otherwise the fast source now (Wikipedia for sights/outdoors, Photon for food), while Overpass
+ *    keeps going in the background and upgrades the cache for next time;
+ * 4. `fallback` (bundled sample places), then stale cache, then an error.
  */
 export async function loadSuggestions(
   category: SuggestionCategory,
   origin: { lat: number; lon: number },
-  { signal, fallback, now = Date.now() }: { signal?: AbortSignal; fallback?: Suggestion[]; now?: number } = {},
+  {
+    signal,
+    fallback,
+    now = Date.now(),
+    graceMs = OVERPASS_GRACE_MS,
+  }: { signal?: AbortSignal; fallback?: Suggestion[]; now?: number; graceMs?: number } = {},
 ): Promise<Suggestion[]> {
   const key = cacheKey(category, origin);
   const cached = readCache(key, now);
   if (cached) return cached;
-  try {
-    const items = await fetchSuggestions(category, origin, signal);
-    if (items.length > 0) writeCache(key, items, now);
+
+  const slow = settle(fetchSuggestions(category, origin));
+  const fast = settle(
+    category === 'food' ? fetchPhotonFood(origin, signal) : fetchWikipediaPlaces(category, origin, signal),
+  );
+
+  const early = await Promise.race([slow, sleep(graceMs)]);
+  if (early?.ok) {
+    const f = await Promise.race([fast, sleep(1500)]);
+    const items = mergeSuggestions(early.items, f?.ok ? f.items : []);
+    if (items.length) writeCache(key, items, now);
     return items;
-  } catch (err) {
-    if (signal?.aborted) throw err;
-    if (fallback?.length) return fallback;
-    const stale = readCache(key, 0);
-    if (stale) return stale;
-    throw err;
   }
+
+  const f = await fast;
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+  if (f.ok && f.items.length) {
+    writeCache(key, f.items, now);
+    void slow.then((s) => {
+      if (s.ok && s.items.length) writeCache(key, mergeSuggestions(s.items, f.items), Date.now());
+    });
+    return f.items;
+  }
+
+  const s = early ?? (await slow);
+  if (s.ok && s.items.length) {
+    writeCache(key, s.items, now);
+    return s.items;
+  }
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+  if (fallback?.length) return fallback;
+  const stale = readCache(key, 0);
+  if (stale) return stale;
+  throw s.ok ? new Error('No places found nearby') : s.error;
 }

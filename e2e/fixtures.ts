@@ -28,20 +28,97 @@ export const forecastFixture = () => {
 
 export const geocodeFixture = {
   results: [
-    { name: 'Asheville', latitude: 35.60095, longitude: -82.55402, admin1: 'North Carolina', country: 'United States', elevation: 649 },
-    { name: 'Ashville', latitude: 33.83, longitude: -86.25, admin1: 'Alabama', country: 'United States', elevation: 180 },
+    {
+      name: 'Asheville',
+      latitude: 35.60095,
+      longitude: -82.55402,
+      admin1: 'North Carolina',
+      country: 'United States',
+      elevation: 649,
+    },
+    {
+      name: 'Ashville',
+      latitude: 33.83,
+      longitude: -86.25,
+      admin1: 'Alabama',
+      country: 'United States',
+      elevation: 180,
+    },
   ],
 };
 
 export const overpassFixture = {
   elements: [
-    { type: 'way', id: 1, center: { lat: 35.5405, lon: -82.5526 }, tags: { name: 'Biltmore Estate', tourism: 'attraction', wikidata: 'Q1' } },
-    { type: 'node', id: 2, lat: 35.5951, lon: -82.5515, tags: { name: 'Asheville Art Museum', tourism: 'museum', wikidata: 'Q2' } },
+    {
+      type: 'way',
+      id: 1,
+      center: { lat: 35.5405, lon: -82.5526 },
+      tags: { name: 'Biltmore Estate', tourism: 'attraction', wikidata: 'Q1' },
+    },
+    {
+      type: 'node',
+      id: 2,
+      lat: 35.5951,
+      lon: -82.5515,
+      tags: { name: 'Asheville Art Museum', tourism: 'museum', wikidata: 'Q2' },
+    },
     { type: 'node', id: 3, lat: 35.5873, lon: -82.5672, tags: { name: 'River Arts District', tourism: 'attraction' } },
-    { type: 'node', id: 4, lat: 35.5960, lon: -82.5560, tags: { name: 'Pack Square Park', leisure: 'park' } },
-    { type: 'node', id: 5, lat: 35.5930, lon: -82.5500, tags: { name: 'Curate', amenity: 'restaurant', cuisine: 'spanish' } },
-    { type: 'node', id: 6, lat: 35.5945, lon: -82.5530, tags: { name: 'Double D Coffee', amenity: 'cafe' } },
-    { type: 'node', id: 7, lat: 35.6993, lon: -82.3807, tags: { name: 'Craggy Gardens', leisure: 'nature_reserve', wikidata: 'Q3' } },
+    { type: 'node', id: 4, lat: 35.596, lon: -82.556, tags: { name: 'Pack Square Park', leisure: 'park' } },
+    {
+      type: 'node',
+      id: 5,
+      lat: 35.593,
+      lon: -82.55,
+      tags: { name: 'Curate', amenity: 'restaurant', cuisine: 'spanish' },
+    },
+    { type: 'node', id: 6, lat: 35.5945, lon: -82.553, tags: { name: 'Double D Coffee', amenity: 'cafe' } },
+    {
+      type: 'node',
+      id: 7,
+      lat: 35.6993,
+      lon: -82.3807,
+      tags: { name: 'Craggy Gardens', leisure: 'nature_reserve', wikidata: 'Q3' },
+    },
+  ],
+};
+
+export const wikiFixture = {
+  query: {
+    pages: {
+      '10': {
+        pageid: 10,
+        title: 'Thomas Wolfe Memorial',
+        description: 'Historic house museum in Asheville',
+        coordinates: [{ lat: 35.5976, lon: -82.5507 }],
+      },
+      '11': {
+        pageid: 11,
+        title: 'Basilica of St. Lawrence (Asheville)',
+        description: 'Basilica in North Carolina',
+        coordinates: [{ lat: 35.5971, lon: -82.5562 }],
+      },
+      '12': {
+        pageid: 12,
+        title: 'BB&T Building',
+        description: 'Office building in Asheville',
+        coordinates: [{ lat: 35.595, lon: -82.552 }],
+      },
+      '13': {
+        pageid: 13,
+        title: 'North Carolina Arboretum',
+        description: 'Arboretum and botanical garden',
+        coordinates: [{ lat: 35.4999, lon: -82.6094 }],
+      },
+    },
+  },
+};
+
+export const photonFixture = {
+  features: [
+    {
+      geometry: { coordinates: [-82.5517, 35.5918] },
+      properties: { name: 'Wicked Weed Brewing', osm_type: 'N', osm_id: 21, osm_value: 'pub' },
+    },
   ],
 };
 
@@ -55,6 +132,8 @@ export async function mockApis(page: Page, { realTiles = false } = {}) {
   await page.route('https://geocoding-api.open-meteo.com/**', (r) => r.fulfill({ json: geocodeFixture }));
   await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: forecastFixture() }));
   await page.route(/overpass/, (r) => r.fulfill({ json: overpassFixture }));
+  await page.route(/wikipedia\.org/, (r) => r.fulfill({ json: wikiFixture }));
+  await page.route(/photon\.komoot\.io/, (r) => r.fulfill({ json: photonFixture }));
   if (!realTiles) {
     await page.route(/tile\.openstreetmap\.org/, (r) => r.fulfill({ body: BLANK_PNG, contentType: 'image/png' }));
   }

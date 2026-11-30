@@ -140,9 +140,11 @@ test.describe('sample trip', () => {
     await expect(page.locator('.day').first().getByText('Asheville Art Museum')).toBeVisible();
   });
 
-  test('sample trip still has suggestions when OpenStreetMap is down', async ({ page }) => {
-    await page.unroute(/overpass/);
-    await page.route(/overpass/, (r) => r.fulfill({ status: 503, body: 'down' }));
+  test('sample trip still has suggestions when every places source is down', async ({ page }) => {
+    for (const source of [/overpass/, /wikipedia\.org/, /photon\.komoot\.io/]) {
+      await page.unroute(source);
+      await page.route(source, (r) => r.fulfill({ status: 503, body: 'down' }));
+    }
     await page.getByRole('tab', { name: /Outdoors/ }).click();
     await expect(page.locator('.suggestions').getByText('North Carolina Arboretum')).toBeVisible();
   });
