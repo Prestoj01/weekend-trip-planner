@@ -65,9 +65,11 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 
 ```
 src/
-  components/   Home, HeroScene, TripView, Itinerary (dnd), TripMap, Suggestions, Packing, Budget, Toast…
-  hooks/        useTrips, useForecast, useHashRoute, useTilt, useOffscreenPause
-  lib/          Pure logic: planner, travel, trip, dates, api (+cache), storage/share, ics, scene, ticketImage
+  components/   Home, ComparePage, HeroScene, TripView, Itinerary (dnd), TripMap, Suggestions,
+                PlaceSearch, Hours, Packing, Budget, Toast, ErrorBoundary…
+  hooks/        useTrips, useForecast, useHashRoute, useTempUnit, useTilt, useOffscreenPause
+  lib/          Pure logic: planner, compare, travel, trip, dates, hours, api (+cache), weather,
+                packing, storage/share, ics, scene, ticketImage
 e2e/            Playwright specs, API fixtures, and media generators
 ```
 
