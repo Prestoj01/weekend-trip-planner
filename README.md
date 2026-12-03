@@ -48,7 +48,7 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 - **End-to-end tests.** Playwright runs on desktop and mobile against the production build. Open-Meteo, Overpass and map tiles are mocked, so runs are fast and deterministic. The suite covers trip creation, the planner, drag and drop (mouse and keyboard), undo, the share round trip, OpenStreetMap outages, offline reloads, and decoding the ticket's QR code with `jsQR`.
 - **Performance.** Leaflet and the ticket renderer load on demand (the main bundle is about 89 KB gzipped). Decorative animation pauses when scrolled out of view.
 - **Accessibility.** axe (WCAG 2.1 AA) scans every page in light and dusk modes in CI. The app also supports keyboard drag-and-drop, the ARIA combobox pattern and `prefers-reduced-motion`.
-- **Resilience.** An error boundary shows a friendly crash screen with a backup download, and stored or shared trips are validated and repaired on load. A live smoke test (`LIVE=1 npx playwright test e2e/live.spec.ts`) checks the real APIs.
+- **Resilience.** An error boundary shows a friendly crash screen with a backup download, and stored or shared trips are validated and repaired on load. A live smoke test (`LIVE=1 npx playwright test e2e/live.spec.ts --project=desktop`) checks the deployed site against the real APIs; set `LIVE_URL` to point it at another deployment.
 - **Opening hours parser.** A small parser covers the common forms of OpenStreetMap's `opening_hours` syntax; anything it can't read is treated as unknown instead of guessed.
 - **Generated assets.** The social preview image, the PWA icons and the media in this README are rendered from the real UI by Playwright (`MEDIA=1`), so they stay in sync with the design.
 
