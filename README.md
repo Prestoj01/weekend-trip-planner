@@ -19,7 +19,7 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 - **Things to do nearby.** Sights and outdoor spots come from Wikipedia, and food and drink from Photon; both are fast. Richer OpenStreetMap (Overpass) data is merged in when the public servers respond. Results are cached per city, and the sample trip works even if every source is down.
 - **Opening hours.** Suggestions show the day's hours (for example "Closed Mondays"), stops warn when you've planned them while closed, and the planner avoids closed places.
 - **Map.** Each day's route draws itself in that day's colour, and a marker travels it stop to stop.
-- **Weather.** A 16-day forecast with sunrise and sunset. Each tile animates its conditions: rain, snow, fog, sun rays or lightning.
+- **Weather.** A 16-day forecast with sunrise and sunset. Each tile animates its conditions: rain, snow, fog, sun rays or lightning. Temperatures switch between °C and °F; the default follows your browser's locale and your choice is remembered.
 - **Packing list.** Suggests items from the forecast, stamps "PACKED" on checked items, and sets off confetti when everything is packed.
 - **Budget.** Totals per day and per person.
 
