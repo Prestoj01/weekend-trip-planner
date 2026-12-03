@@ -75,8 +75,10 @@ e2e/            Playwright specs, API fixtures, and media generators
 
 ## Development
 
+Use Node 24 (the version CI runs). `npm ci` installs the exact locked versions; Playwright also needs its browser once (`npx playwright install chromium`) before `npm run test:e2e`.
+
 ```bash
-npm install
+npm ci
 npm run dev          # http://localhost:5173/weekend-trip-planner/
 npm test             # unit tests
 npm run test:e2e     # Playwright (builds and serves the production bundle)
