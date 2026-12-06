@@ -136,8 +136,16 @@ function TripActions({ trip, onToast, onDelete }: { trip: Trip; onToast: (m: str
 
   const downloadTicket = async () => {
     onToast('Printing your ticket…');
-    const { renderTicket } = await import('./lib/ticketImage');
-    const blob = await renderTicket(trip);
+    let blob: Blob;
+    try {
+      const { renderTicket } = await import('./lib/ticketImage');
+      blob = await renderTicket(trip);
+    } catch (err) {
+      // The image code loads on demand, so this also covers being offline or a just-replaced deploy.
+      console.error('Ticket image failed:', err);
+      onToast("Couldn't print the ticket. Check your connection and try again.");
+      return;
+    }
     const file = new File([blob], `${slug}-ticket.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
       try {

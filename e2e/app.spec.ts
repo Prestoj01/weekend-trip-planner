@@ -158,6 +158,13 @@ test.describe('sample trip', () => {
     await expect(page.getByText('Biltmore Estate').first()).toBeVisible();
   });
 
+  test('says so when the ticket image can\'t be made', async ({ page }) => {
+    // The ticket code is a lazy chunk; losing it (offline, or a deploy replaced it) must not hang the toast.
+    await page.route('**/ticketImage-*.js', (route) => route.abort());
+    await page.getByRole('button', { name: 'Ticket image' }).click();
+    await expect(page.locator('.toast')).toContainText("Couldn't print the ticket");
+  });
+
   test('shows opening hours and warns when a stop is planned while closed', async ({ page }) => {
     const suggestions = page.locator('.suggestions');
     await expect(suggestions.getByText(/Open 11 AM–6 PM Fri/)).toBeVisible();
