@@ -73,14 +73,29 @@ export function useForecast(lat: number, lon: number): ForecastState {
   return result?.key === key ? result.state : { status: 'loading' };
 }
 
+const UNIT_KEY = 'wtp:unit';
+
+/** Default to °F where that's the everyday unit (US, Liberia, Myanmar), °C elsewhere. */
+export function defaultTempUnit(language: string): TempUnit {
+  return ['US', 'LR', 'MM'].some((c) => language.endsWith(c)) ? 'F' : 'C';
+}
+
 export function useTempUnit(): [TempUnit, (u: TempUnit) => void] {
   const [unit, setUnit] = useState<TempUnit>(() => {
-    const stored = localStorage.getItem('wtp:unit');
-    if (stored === 'F' || stored === 'C') return stored;
-    return ['US', 'LR', 'MM'].some((c) => navigator.language.endsWith(c)) ? 'F' : 'C';
+    try {
+      const stored = localStorage.getItem(UNIT_KEY);
+      if (stored === 'F' || stored === 'C') return stored;
+    } catch {
+      // Storage blocked (some private modes): fall back to the locale default.
+    }
+    return defaultTempUnit(navigator.language);
   });
   const update = useCallback((u: TempUnit) => {
-    localStorage.setItem('wtp:unit', u);
+    try {
+      localStorage.setItem(UNIT_KEY, u);
+    } catch {
+      // Storage full or blocked: the choice still applies for this visit.
+    }
     setUnit(u);
   }, []);
   return [unit, update];
