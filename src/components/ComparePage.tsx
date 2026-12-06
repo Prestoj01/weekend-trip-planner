@@ -49,7 +49,11 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
   const [results, setResults] = useState<Results>({ status: 'idle' });
 
   useEffect(() => {
-    localStorage.setItem(STORE_KEY, JSON.stringify({ from, places }));
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ from, places }));
+    } catch {
+      // Storage full or blocked: the comparison still works for this visit.
+    }
   }, [from, places]);
 
   // Re-rank whenever the list or starting point changes. Forecasts are fetched per city in parallel
