@@ -6,12 +6,22 @@
 import type { ActivityCategory, Forecast, Place, Suggestion } from '../types';
 import { haversineKm } from './geo';
 
+/** Per-request time limits, so a hung connection ends in an error state instead of a spinner forever. */
+export const SEARCH_TIMEOUT_MS = 10_000;
+export const FORECAST_TIMEOUT_MS = 15_000;
+
+/** The caller's signal (if any) combined with a timeout. */
+export function withTimeout(signal: AbortSignal | undefined, ms: number): AbortSignal {
+  const timeout = AbortSignal.timeout(ms);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
   const q = query.trim();
   if (q.length < 2) return [];
   const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
   url.search = new URLSearchParams({ name: q, count: '6', language: 'en', format: 'json' }).toString();
-  const res = await fetch(url, { signal });
+  const res = await fetch(url, { signal: withTimeout(signal, SEARCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Place search failed (${res.status})`);
   const data = (await res.json()) as {
     results?: { name: string; latitude: number; longitude: number; admin1?: string; country?: string }[];
@@ -35,7 +45,7 @@ export async function fetchForecast(lat: number, lon: number, signal?: AbortSign
     timezone: 'auto',
     forecast_days: '16',
   }).toString();
-  const res = await fetch(url, { signal });
+  const res = await fetch(url, { signal: withTimeout(signal, FORECAST_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Forecast failed (${res.status})`);
   const { daily, elevation } = (await res.json()) as {
     elevation?: number;
@@ -156,11 +166,10 @@ export async function fetchSuggestions(
   let lastError: unknown;
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
-      const timeout = AbortSignal.timeout(OVERPASS_TIMEOUT_MS);
       const res = await fetch(endpoint, {
         method: 'POST',
         body,
-        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        signal: withTimeout(signal, OVERPASS_TIMEOUT_MS),
       });
       if (!res.ok) throw new Error(`Overpass responded ${res.status}`);
       const data = (await res.json()) as { elements: OverpassElement[] };
