@@ -49,3 +49,18 @@ describe('request timeouts', () => {
     expect(fetch.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
   });
 });
+
+describe('suggestion source timeouts', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('Wikipedia and Photon requests carry a time-limited signal', async () => {
+    const { fetchPhotonFood, fetchWikipediaPlaces } = await import('./api');
+    const fetch = vi.fn((_url: URL | string, _init?: RequestInit) => Promise.reject(new Error('offline')));
+    vi.stubGlobal('fetch', fetch);
+    const origin = { lat: 35.6, lon: -82.55 };
+    await expect(fetchWikipediaPlaces('sight', origin)).rejects.toThrow();
+    await expect(fetchPhotonFood(origin)).rejects.toThrow();
+    expect(fetch.mock.calls.length).toBeGreaterThan(1);
+    for (const [, init] of fetch.mock.calls) expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+});

@@ -9,6 +9,8 @@ import { haversineKm } from './geo';
 /** Per-request time limits, so a hung connection ends in an error state instead of a spinner forever. */
 export const SEARCH_TIMEOUT_MS = 10_000;
 export const FORECAST_TIMEOUT_MS = 15_000;
+/** Wikipedia and Photon, the "fast" suggestion sources. */
+export const FAST_SOURCE_TIMEOUT_MS = 12_000;
 
 /** The caller's signal (if any) combined with a timeout. */
 export function withTimeout(signal: AbortSignal | undefined, ms: number): AbortSignal {
@@ -258,7 +260,7 @@ export async function fetchWikipediaPlaces(
     piprop: 'thumbnail',
     pithumbsize: '240',
   }).toString();
-  const res = await fetch(url, { signal });
+  const res = await fetch(url, { signal: withTimeout(signal, FAST_SOURCE_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Wikipedia responded ${res.status}`);
   const data = (await res.json()) as { query?: { pages?: Record<string, WikiPage> } };
   const out: Suggestion[] = [];
@@ -306,7 +308,7 @@ export async function fetchPhotonFood(
         osm_tag: tag,
         bbox,
       }).toString();
-      const res = await fetch(url, { signal });
+      const res = await fetch(url, { signal: withTimeout(signal, FAST_SOURCE_TIMEOUT_MS) });
       if (!res.ok) throw new Error(`Photon responded ${res.status}`);
       return ((await res.json()) as { features: PhotonFeature[] }).features;
     }),
