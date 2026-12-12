@@ -155,12 +155,7 @@ function TripActions({ trip, onToast, onDelete }: { trip: Trip; onToast: (m: str
         // Share sheet dismissed; fall back to a download.
       }
     }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadFile(file.name, blob);
     onToast('Ticket downloaded');
   };
 

@@ -40,11 +40,16 @@ export function buildIcs(trip: Trip, now: Date = new Date()): string {
   return lines.join('\r\n') + '\r\n';
 }
 
-export function downloadFile(filename: string, contents: string, type: string): void {
-  const url = URL.createObjectURL(new Blob([contents], { type }));
+/**
+ * Save text or a Blob as a file. The object URL is revoked a moment later rather than right after
+ * the click: revoking it immediately can cancel the download in some browsers (notably Firefox).
+ */
+export function downloadFile(filename: string, contents: string | Blob, type?: string): void {
+  const blob = typeof contents === 'string' ? new Blob([contents], { type }) : contents;
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
