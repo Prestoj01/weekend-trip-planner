@@ -21,12 +21,22 @@ interface Saved {
   places: Place[];
 }
 
+/** Saved data is hand-editable and may come from an older version, so check each place's shape. */
+function isPlace(v: unknown): v is Place {
+  if (typeof v !== 'object' || v === null) return false;
+  const p = v as Record<string, unknown>;
+  return typeof p.name === 'string' && Number.isFinite(p.lat) && Number.isFinite(p.lon);
+}
+
 function loadSaved(): Saved {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
-      const s = JSON.parse(raw) as Saved;
-      if (Array.isArray(s.places)) return { from: s.from ?? null, places: s.places.slice(0, MAX_PLACES) };
+      const s: unknown = JSON.parse(raw);
+      if (typeof s === 'object' && s !== null && Array.isArray((s as Saved).places)) {
+        const { from, places } = s as { from?: unknown; places: unknown[] };
+        return { from: isPlace(from) ? from : null, places: places.filter(isPlace).slice(0, MAX_PLACES) };
+      }
     }
   } catch {
     // ignore corrupt saved comparisons
