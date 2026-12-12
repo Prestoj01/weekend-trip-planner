@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Activity, Trip } from '../types';
-import { computeBudget, moveActivity, rescheduleTrip, sortActivities } from './trip';
+import { clampTravelers, computeBudget, moveActivity, rescheduleTrip, sortActivities } from './trip';
 
 const act = (id: string, date: string, time?: string, cost?: number): Activity => ({
   id,
@@ -81,5 +81,19 @@ describe('moveActivity', () => {
     expect(moveActivity(list, 'a', { kind: 'activity', id: 'a' })).toBe(list);
     expect(moveActivity(list, 'a', { kind: 'day', date: '2026-11-13' })).toBe(list);
     expect(moveActivity(list, 'zzz', { kind: 'day', date: '2026-11-13' })).toBe(list);
+  });
+});
+
+describe('clampTravelers', () => {
+  it('keeps whole numbers between 1 and 20', () => {
+    expect(clampTravelers(3)).toBe(3);
+    expect(clampTravelers(0)).toBe(1);
+    expect(clampTravelers(-4)).toBe(1);
+    expect(clampTravelers(99)).toBe(20);
+    expect(clampTravelers(2.6)).toBe(3);
+  });
+  it('treats unreadable input as one traveler', () => {
+    expect(clampTravelers(Number.NaN)).toBe(1);
+    expect(clampTravelers(Number.POSITIVE_INFINITY)).toBe(1);
   });
 });

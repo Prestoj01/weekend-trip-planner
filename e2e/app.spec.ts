@@ -228,6 +228,20 @@ test.describe('sample trip', () => {
     await expect(page.getByRole('tabpanel', { name: 'Sights' })).toBeVisible();
   });
 
+  test('travelers can be cleared and retyped', async ({ page }) => {
+    const travelers = page.getByRole('spinbutton', { name: 'Travelers' });
+    await travelers.fill('');
+    await expect(travelers).toHaveValue('');
+    await travelers.pressSequentially('3');
+    await expect(travelers).toHaveValue('3');
+    await travelers.fill('');
+    await travelers.blur();
+    await expect(travelers).toHaveValue('3');
+    await travelers.fill('50');
+    await travelers.blur();
+    await expect(travelers).toHaveValue('20');
+  });
+
   test('adds a nearby suggestion to a day', async ({ page }) => {
     const suggestions = page.locator('.suggestions');
     await expect(suggestions.getByText('Asheville Art Museum')).toBeVisible();

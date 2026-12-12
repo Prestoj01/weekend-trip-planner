@@ -4,6 +4,13 @@ import { addDays, eachDay, parseISODate } from './dates';
 /** Sunset-palette day colours, shared by itinerary stubs, map pins and route lines. */
 export const DAY_COLORS = ['#e4572e', '#355c7d', '#c06c84', '#e9a23b', '#6c5b7b', '#2f7f79', '#a14f67'];
 
+export const MAX_TRAVELERS = 20;
+
+/** A whole number of travelers from 1 to MAX_TRAVELERS; anything unreadable counts as 1. */
+export function clampTravelers(n: number): number {
+  return Number.isFinite(n) ? Math.max(1, Math.min(MAX_TRAVELERS, Math.round(n))) : 1;
+}
+
 /** Timed activities in chronological order, then untimed ones in the order they were added. */
 export function sortActivities(activities: Activity[]): Activity[] {
   return activities

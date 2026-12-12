@@ -11,6 +11,7 @@ import { ICON_STROKE } from './icons';
 import { HeroScene } from './HeroScene';
 import { Itinerary } from './Itinerary';
 import { PlaceSearch } from './PlaceSearch';
+import { TravelersInput } from './TravelersInput';
 
 interface Props {
   trips: Trip[];
@@ -117,14 +118,7 @@ export function Home({ trips, onCreate, onDelete }: Props) {
             </div>
             <div className="field narrow">
               <label htmlFor="travelers">Travelers</label>
-              <input
-                id="travelers"
-                type="number"
-                min={1}
-                max={20}
-                value={travelers}
-                onChange={(e) => setTravelers(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
-              />
+              <TravelersInput id="travelers" value={travelers} onChange={setTravelers} />
             </div>
           </div>
           <div className="field">

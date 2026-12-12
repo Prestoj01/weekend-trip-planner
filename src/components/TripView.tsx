@@ -18,6 +18,7 @@ import { Budget } from './Budget';
 import { Itinerary } from './Itinerary';
 import { Packing } from './Packing';
 import { Suggestions } from './Suggestions';
+import { TravelersInput } from './TravelersInput';
 import { ICON_STROKE, WeatherIcon } from './icons';
 
 // Leaflet is the heaviest dependency; load it only when a trip page is shown.
@@ -165,14 +166,11 @@ export function TripView({ trip, onChange, actions }: Props) {
             <span className="with-icon">
               <Users size={16} strokeWidth={ICON_STROKE} aria-hidden />
               {onChange ? (
-                <input
+                <TravelersInput
                   className="inline-number"
-                  type="number"
                   aria-label="Travelers"
-                  min={1}
-                  max={20}
                   value={trip.travelers}
-                  onChange={(e) => update({ travelers: Math.max(1, Math.min(20, Number(e.target.value) || 1)) })}
+                  onChange={(travelers) => update({ travelers })}
                 />
               ) : (
                 trip.travelers
