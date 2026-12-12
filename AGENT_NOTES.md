@@ -2,6 +2,27 @@
 
 Log kept by the daily code-improvement agent. Each run adds a dated entry; the dates decide which repo the agent works on next.
 
+## 2026-12-12
+
+Lint, unit tests (74 → 85), type check, build and the full e2e suite (desktop + mobile, 51 passed) ran locally and passed before pushing. e2e again used the pre-installed Chromium through an uncommitted local config. The production preview was also loaded headless with the external APIs blocked: home, trip and compare pages rendered with no console errors.
+
+Changed:
+- `downloadFile` waits a second before revoking the blob URL (revoking right after the click can cancel downloads in Firefox); it accepts a Blob, and the ticket and backup downloads reuse it.
+- Crash screen: "Download a backup" no longer fails silently when storage is blocked; it explains why.
+- Weather card has a "Try again" button when the forecast fails (`useForecast` exposes `retry`); e2e test fails the first request.
+- `dateRangeError` gives the real reason for invalid dates on the home form (previously a silently disabled button when the return date was before the leave date) and in the trip page's date editor (previously always "Up to 7 days").
+- ComparePage checks each saved place from localStorage, so a null or coordinate-less entry no longer crashes the page.
+- "Things to do" tabs follow the ARIA tabs pattern: arrow keys, Home/End, one tab stop, panel labelled by its tab.
+- `TravelersInput`: the travelers field can be cleared and retyped (before, clearing snapped to 1, so typing 3 gave 13); clamps to 1–20 on blur.
+- README: main bundle size corrected (about 117 KB gzipped, not 89; this was already the case before today's changes, which add about 0.4 KB).
+
+Ideas for later:
+- Main bundle is ~117 KB gzipped; dnd-kit and the Itinerary are on the home page for the preview figure. Lazy-loading the preview or splitting dnd-kit could cut first load (check with `vite build` output before and after).
+- `navigator.clipboard` fallback still uses `window.prompt`; a small in-page "copy this link" dialog would be friendlier.
+- `normalizeTrip` in storage.ts could use the new `clampTravelers` instead of its own clamp.
+- Home's heading uses `formatRange(start, …)`, which shows "Invalid Date" while the leave date is cleared.
+- `.nvmrc` with Node 24 to match CI (agent environment had Node 22; everything still passed).
+
 ## 2026-12-06
 
 Dependencies installed this time, so lint, unit tests (64 → 74), type check, build and the e2e suite (desktop + mobile) all ran locally and passed before pushing. Playwright's own browser download is blocked in the agent's environment, so e2e ran against the pre-installed Chromium via an uncommitted local config.
