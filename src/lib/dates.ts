@@ -40,6 +40,14 @@ export function eachDay(start: string, end: string): string[] {
   return days;
 }
 
+/** Why a trip's date range can't be used, or null if it's fine. Shown under date inputs. */
+export function dateRangeError(start: string, end: string): string | null {
+  if (!start || !end) return 'Pick both dates.';
+  if (end < start) return 'The trip ends before it starts.';
+  if (eachDay(start, end).length > MAX_TRIP_DAYS) return `Weekend trips max out at ${MAX_TRIP_DAYS} days.`;
+  return null;
+}
+
 export function formatDay(iso: string): { weekday: string; label: string } {
   const d = parseISODate(iso);
   return {

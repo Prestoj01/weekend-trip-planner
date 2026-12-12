@@ -13,6 +13,19 @@ test('creates a trip from a destination search', async ({ page }) => {
   await expect(page.getByText(/Nothing planned yet/).first()).toBeVisible();
 });
 
+test('explains why the trip dates are invalid', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('combobox').fill('Ashe');
+  await page.getByRole('option', { name: /Asheville/ }).click();
+  const start = await page.getByLabel('Leave').inputValue();
+  const [y, m, d] = start.split('-').map(Number);
+  const dayBefore = new Date(y, m - 1, d - 1);
+  const iso = `${dayBefore.getFullYear()}-${String(dayBefore.getMonth() + 1).padStart(2, '0')}-${String(dayBefore.getDate()).padStart(2, '0')}`;
+  await page.getByLabel('Return').fill(iso);
+  await expect(page.getByText('The trip ends before it starts.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start planning' })).toBeDisabled();
+});
+
 test('plans a weekend automatically, with undo', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('combobox').fill('Ashe');

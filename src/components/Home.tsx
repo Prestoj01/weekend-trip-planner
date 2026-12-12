@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { navigate } from '../hooks';
 import { useTilt } from '../hooks/useTilt';
-import { addDays, daysUntil, eachDay, formatRange, MAX_TRIP_DAYS, nextWeekend } from '../lib/dates';
+import { addDays, dateRangeError, daysUntil, eachDay, formatRange, MAX_TRIP_DAYS, nextWeekend } from '../lib/dates';
 import { defaultPacking } from '../lib/packing';
 import { sampleTrip } from '../lib/sample';
 import { newId } from '../lib/storage';
@@ -28,12 +28,11 @@ export function Home({ trips, onCreate, onDelete }: Props) {
   const [preview] = useState(sampleTrip);
   const previewRef = useTilt<HTMLElement>(5);
 
-  const tooLong = eachDay(start, end).length > MAX_TRIP_DAYS;
-  const inverted = end < start;
+  const dateError = dateRangeError(start, end);
 
   const create = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!place || tooLong || inverted) return;
+    if (!place || dateError) return;
     const trip: Trip = {
       id: newId(),
       name: name.trim() || `Weekend in ${place.name}`,
@@ -141,9 +140,13 @@ export function Home({ trips, onCreate, onDelete }: Props) {
               onChange={(e) => setName(e.target.value)}
             />
           </div>
-          {tooLong && <p className="field-error">Weekend trips max out at {MAX_TRIP_DAYS} days.</p>}
+          {dateError && (
+            <p className="field-error" role="alert">
+              {dateError}
+            </p>
+          )}
           <div className="actions">
-            <button type="submit" className="btn primary large" disabled={!place || tooLong || inverted}>
+            <button type="submit" className="btn primary large" disabled={!place || !!dateError}>
               Start planning
             </button>
             <button type="button" className="link-btn" onClick={openSample}>

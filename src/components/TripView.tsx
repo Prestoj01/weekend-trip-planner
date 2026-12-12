@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForecast, useTempUnit } from '../hooks';
 import { useOffscreenPause } from '../hooks/useOffscreenPause';
-import { addDays, daysUntil, eachDay, formatRange, formatTime, MAX_TRIP_DAYS } from '../lib/dates';
+import { addDays, dateRangeError, daysUntil, eachDay, formatRange, formatTime } from '../lib/dates';
 import { newId } from '../lib/storage';
 import { rescheduleTrip } from '../lib/trip';
 import { placeLabel } from '../lib/labels';
@@ -331,8 +331,8 @@ export function TripView({ trip, onChange, actions }: Props) {
 function DateEditor({ trip, onChange, onDone }: { trip: Trip; onChange: (t: Trip) => void; onDone: () => void }) {
   const [start, setStart] = useState(trip.startDate);
   const [end, setEnd] = useState(trip.endDate);
-  const length = eachDay(start, end).length;
-  const valid = start && end && end >= start && length <= MAX_TRIP_DAYS;
+  const error = dateRangeError(start, end);
+  const valid = !error;
 
   return (
     <form
@@ -363,7 +363,11 @@ function DateEditor({ trip, onChange, onDone }: { trip: Trip; onChange: (t: Trip
       <button type="button" className="btn ghost small" onClick={onDone}>
         Cancel
       </button>
-      {!valid && <span className="field-error">Up to {MAX_TRIP_DAYS} days</span>}
+      {error && (
+        <span className="field-error" role="alert">
+          {error}
+        </span>
+      )}
     </form>
   );
 }

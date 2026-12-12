@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, daysUntil, eachDay, nextWeekend } from './dates';
+import { addDays, dateRangeError, daysUntil, eachDay, nextWeekend } from './dates';
 
 describe('nextWeekend', () => {
   it('returns the coming Friday–Sunday from midweek', () => {
@@ -30,5 +30,23 @@ describe('eachDay / addDays', () => {
   });
   it('counts days until a date', () => {
     expect(daysUntil('2026-11-13', new Date(2026, 10, 8, 23, 59))).toBe(5);
+  });
+});
+
+describe('dateRangeError', () => {
+  it('accepts a normal weekend and a single day', () => {
+    expect(dateRangeError('2026-11-06', '2026-11-08')).toBeNull();
+    expect(dateRangeError('2026-11-06', '2026-11-06')).toBeNull();
+  });
+  it('asks for both dates when one is cleared', () => {
+    expect(dateRangeError('', '2026-11-08')).toBe('Pick both dates.');
+    expect(dateRangeError('2026-11-06', '')).toBe('Pick both dates.');
+  });
+  it('explains an end date before the start date', () => {
+    expect(dateRangeError('2026-11-08', '2026-11-06')).toBe('The trip ends before it starts.');
+  });
+  it('caps trips at seven days', () => {
+    expect(dateRangeError('2026-11-06', '2026-11-12')).toBeNull();
+    expect(dateRangeError('2026-11-06', '2026-11-13')).toMatch(/max out at 7 days/);
   });
 });
