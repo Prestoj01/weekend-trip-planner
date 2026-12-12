@@ -44,4 +44,35 @@ describe('ErrorBoundary', () => {
     expect(onHome).toHaveBeenCalled();
     expect(screen.getByText('All good')).toBeTruthy();
   });
+
+  it('downloads a backup of the saved trips', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const create = vi.fn((_b: Blob) => 'blob:backup');
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    localStorage.setItem('wtp:trips:v1', '[]');
+    render(
+      <ErrorBoundary>
+        <Flaky />
+      </ErrorBoundary>,
+    );
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Download a backup of my trips' })));
+    expect(click).toHaveBeenCalledOnce();
+    expect(create.mock.calls[0][0].type).toBe('application/json');
+    expect(screen.queryByText(/Couldn't read your saved trips/)).toBeNull();
+  });
+
+  it('says so when storage is blocked instead of doing nothing', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+    render(
+      <ErrorBoundary>
+        <Flaky />
+      </ErrorBoundary>,
+    );
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Download a backup of my trips' })));
+    expect(screen.getByText(/Couldn't read your saved trips/)).toBeTruthy();
+  });
 });

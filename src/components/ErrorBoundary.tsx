@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { downloadFile } from '../lib/ics';
 
 interface Props {
   children: ReactNode;
@@ -7,6 +8,8 @@ interface Props {
 }
 interface State {
   error: Error | null;
+  /** Set when the backup couldn't be made (e.g. storage blocked in a private window). */
+  backupFailed?: boolean;
 }
 
 /**
@@ -24,16 +27,17 @@ export class ErrorBoundary extends Component<Props, State> {
     console.error('Friday Ticket crashed:', error, info.componentStack);
   }
 
-  private reset = () => this.setState({ error: null });
+  private reset = () => this.setState({ error: null, backupFailed: false });
 
   private backup = () => {
-    const data = localStorage.getItem('wtp:trips:v1') ?? '[]';
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'friday-ticket-trips-backup.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    try {
+      const data = localStorage.getItem('wtp:trips:v1') ?? '[]';
+      downloadFile('friday-ticket-trips-backup.json', data, 'application/json');
+      this.setState({ backupFailed: false });
+    } catch (err) {
+      console.error('Backup failed:', err);
+      this.setState({ backupFailed: true });
+    }
   };
 
   render() {
@@ -60,6 +64,11 @@ export class ErrorBoundary extends Component<Props, State> {
             Download a backup of my trips
           </button>
         </div>
+        {this.state.backupFailed && (
+          <p className="field-error">
+            Couldn't read your saved trips. This browser may be blocking storage, for example in a private window.
+          </p>
+        )}
         <details className="crash-details">
           <summary>Technical details</summary>
           <pre>{this.state.error.message}</pre>
