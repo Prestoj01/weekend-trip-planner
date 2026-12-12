@@ -213,6 +213,21 @@ test.describe('sample trip', () => {
     await expect(page.getByRole('textbox', { name: 'Trip name' })).toHaveValue('Blue Ridge Getaway');
   });
 
+  test('switches suggestion tabs with the arrow keys', async ({ page }) => {
+    const sights = page.getByRole('tab', { name: 'Sights' });
+    await sights.focus();
+    await page.keyboard.press('ArrowRight');
+    const outdoors = page.getByRole('tab', { name: 'Outdoors' });
+    await expect(outdoors).toHaveAttribute('aria-selected', 'true');
+    await expect(outdoors).toBeFocused();
+    await expect(sights).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('End');
+    await expect(page.getByRole('tab', { name: 'Food & drink' })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(sights).toBeFocused();
+    await expect(page.getByRole('tabpanel', { name: 'Sights' })).toBeVisible();
+  });
+
   test('adds a nearby suggestion to a day', async ({ page }) => {
     const suggestions = page.locator('.suggestions');
     await expect(suggestions.getByText('Asheville Art Museum')).toBeVisible();

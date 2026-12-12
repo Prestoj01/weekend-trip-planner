@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { loadSuggestions } from '../lib/api';
 import { sampleSuggestions } from '../lib/sample';
 import { formatDay } from '../lib/dates';
@@ -43,6 +43,27 @@ export function Suggestions({
   const [cache, setCache] = useState<Partial<Record<Category, Load>>>({});
   const [attempt, setAttempt] = useState(0);
   const current = cache[tab];
+  const baseId = useId();
+  const tabRefs = useRef<Partial<Record<Category, HTMLButtonElement | null>>>({});
+
+  // ARIA tabs pattern: arrow keys (and Home/End) move between tabs, and only the active tab is a tab stop.
+  const onTabKeyDown = (e: React.KeyboardEvent) => {
+    const i = TABS.findIndex((t) => t.id === tab);
+    const next =
+      e.key === 'ArrowRight'
+        ? (i + 1) % TABS.length
+        : e.key === 'ArrowLeft'
+          ? (i - 1 + TABS.length) % TABS.length
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? TABS.length - 1
+              : -1;
+    if (next === -1) return;
+    e.preventDefault();
+    setTab(TABS[next].id);
+    tabRefs.current[TABS[next].id]?.focus();
+  };
 
   useEffect(() => {
     if (current?.status === 'ready' || current?.status === 'error') return;
@@ -75,14 +96,21 @@ export function Suggestions({
           </select>
         </label>
       </header>
-      <div className="tabs" role="tablist">
+      <div className="tabs" role="tablist" aria-label="Kinds of places">
         {TABS.map((t) => (
           <button
             key={t.id}
+            ref={(el) => {
+              tabRefs.current[t.id] = el;
+            }}
+            id={`${baseId}-tab-${t.id}`}
             role="tab"
             aria-selected={tab === t.id}
+            aria-controls={`${baseId}-panel`}
+            tabIndex={tab === t.id ? 0 : -1}
             className={tab === t.id ? 'tab active' : 'tab'}
             onClick={() => setTab(t.id)}
+            onKeyDown={onTabKeyDown}
           >
             <CategoryIcon category={t.id} size={15} />
             {t.label}
@@ -90,7 +118,13 @@ export function Suggestions({
         ))}
       </div>
 
-      <div role="tabpanel" aria-live="polite" className="suggestion-panel">
+      <div
+        id={`${baseId}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${baseId}-tab-${tab}`}
+        aria-live="polite"
+        className="suggestion-panel"
+      >
         {(!current || current.status === 'loading') && (
           <ul className="suggestion-list">
             {Array.from({ length: 5 }, (_, i) => (
