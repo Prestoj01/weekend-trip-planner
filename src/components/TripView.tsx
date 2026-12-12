@@ -207,7 +207,14 @@ export function TripView({ trip, onChange, actions }: Props) {
             ))}
           </ul>
         )}
-        {forecastState.status === 'error' && <p className="muted">Forecast unavailable right now.</p>}
+        {forecastState.status === 'error' && (
+          <div className="empty">
+            <p className="muted">Forecast unavailable right now.</p>
+            <button className="btn ghost small" onClick={forecastState.retry}>
+              Try again
+            </button>
+          </div>
+        )}
         {forecastState.status === 'ready' && forecast.length === 0 && (
           <p className="muted">
             {until > 15

@@ -217,6 +217,20 @@ test.describe('sample trip', () => {
     await expect(page.locator('.suggestions').getByText('North Carolina Arboretum')).toBeVisible();
   });
 
+  test('offers to retry when the forecast fails to load', async ({ page }) => {
+    let fail = true;
+    await page.route('https://api.open-meteo.com/**', (r) =>
+      fail ? r.fulfill({ status: 503, body: 'busy' }) : r.fulfill({ json: forecastFixture() }),
+    );
+    await page.reload();
+    const weather = page.locator('section.weather');
+    await expect(weather.getByText('Forecast unavailable right now.')).toBeVisible();
+    fail = false;
+    await weather.getByRole('button', { name: 'Try again' }).click();
+    await expect(weather.locator('.forecast li').first()).toBeVisible();
+    await expect(weather.getByText('Forecast unavailable right now.')).toBeHidden();
+  });
+
   test('shows the forecast and celebrates a fully packed bag', async ({ page }) => {
     await expect(page.locator('.forecast li')).toHaveCount(3);
     await expect(page.locator('.forecast li').first().getByTitle('Sunrise')).toContainText('7:02');
