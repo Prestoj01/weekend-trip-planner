@@ -22,10 +22,12 @@ export function Packing({ items, forecast, onChange, onRestore }: Props) {
   const suggested = weatherSuggestions(forecast).filter((s) => !have.has(s.toLowerCase()));
   const packed = items.filter((i) => i.packed).length;
 
+  /** Adds the item and returns true, or returns false if it's blank or already listed. */
   const add = (label: string) => {
     const l = label.trim();
-    if (!l || have.has(l.toLowerCase())) return;
+    if (!l || have.has(l.toLowerCase())) return false;
     onChange?.([...items, { id: newId(), label: l, packed: false }]);
+    return true;
   };
 
   return (
@@ -106,8 +108,8 @@ export function Packing({ items, forecast, onChange, onRestore }: Props) {
           className="row tight"
           onSubmit={(e) => {
             e.preventDefault();
-            add(draft);
-            setDraft('');
+            if (add(draft)) setDraft('');
+            else if (draft.trim()) toast(`“${draft.trim()}” is already on the list`);
           }}
         >
           <input

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { PackingItem } from '../types';
 import { Packing } from './Packing';
+import { ToastProvider } from './Toast';
 
 function Harness({ initial }: { initial: PackingItem[] }) {
   const [items, setItems] = useState(initial);
@@ -25,5 +26,24 @@ describe('Packing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove Socks' }));
     expect(screen.queryByText(/All packed/)).toBeNull();
     expect(screen.getByText(/Nothing on the list yet/)).toBeTruthy();
+  });
+
+  it('keeps the text and says so when the item is already on the list', () => {
+    render(
+      <ToastProvider>
+        <Harness initial={[{ id: 'a', label: 'Socks', packed: false }]} />
+      </ToastProvider>,
+    );
+    const input = screen.getByRole('textbox', { name: 'New packing item' }) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: ' socks ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(input.value).toBe(' socks ');
+    expect(screen.getByRole('status').textContent).toContain('“socks” is already on the list');
+
+    fireEvent.change(input, { target: { value: 'Hat' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+    expect(input.value).toBe('');
   });
 });
