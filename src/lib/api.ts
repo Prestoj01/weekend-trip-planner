@@ -201,11 +201,51 @@ function readCache(key: string, now: number): Suggestion[] | null {
   }
 }
 
+/**
+ * Most place lists kept in localStorage (one per city and category). Older lists stay as an
+ * offline fallback until this is reached; the cap stops them from filling the storage quota,
+ * which saved trips share.
+ */
+export const MAX_CACHED_PLACE_LISTS = 60;
+
+/** Cached place-list keys, oldest first. */
+function cachedKeysOldestFirst(): string[] {
+  const entries: { key: string; at: number }[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key?.startsWith(CACHE_PREFIX)) continue;
+    let at = 0;
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) ?? '') as { at?: unknown };
+      if (typeof parsed.at === 'number') at = parsed.at;
+    } catch {
+      // Unreadable entry: treat it as the oldest so it goes first.
+    }
+    entries.push({ key, at });
+  }
+  return entries.sort((a, b) => a.at - b.at).map((e) => e.key);
+}
+
 function writeCache(key: string, items: Suggestion[], now: number) {
+  const value = JSON.stringify({ at: now, items });
   try {
-    localStorage.setItem(key, JSON.stringify({ at: now, items }));
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Probably full: drop the older half of the cached place lists and try once more.
+      const old = cachedKeysOldestFirst().filter((k) => k !== key);
+      for (const k of old.slice(0, Math.ceil(old.length / 2))) localStorage.removeItem(k);
+      localStorage.setItem(key, value);
+    }
   } catch {
     // Storage full or unavailable: caching is best-effort.
+    return;
+  }
+  try {
+    const keys = cachedKeysOldestFirst();
+    for (const k of keys.slice(0, Math.max(0, keys.length - MAX_CACHED_PLACE_LISTS))) localStorage.removeItem(k);
+  } catch {
+    // Pruning is best-effort too.
   }
 }
 

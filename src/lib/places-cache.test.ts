@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CACHE_TTL_MS, classifyWikiPlace, loadSuggestions, mergeSuggestions } from './api';
+import { CACHE_TTL_MS, classifyWikiPlace, loadSuggestions, MAX_CACHED_PLACE_LISTS, mergeSuggestions } from './api';
 import { sampleSuggestions } from './sample';
 import type { Suggestion } from '../types';
 
@@ -57,12 +57,22 @@ function router(handlers: {
   });
 }
 
-function memoryStorage() {
+function memoryStorage(quotaChars = Infinity) {
   const m = new Map<string, string>();
+  const used = () => [...m].reduce((n, [k, v]) => n + k.length + v.length, 0);
   return {
     getItem: (k: string) => m.get(k) ?? null,
-    setItem: (k: string, v: string) => void m.set(k, v),
+    setItem: (k: string, v: string) => {
+      if (used() - (m.get(k)?.length ?? 0) + v.length + k.length > quotaChars) {
+        throw new DOMException('full', 'QuotaExceededError');
+      }
+      m.set(k, v);
+    },
     removeItem: (k: string) => void m.delete(k),
+    key: (i: number) => [...m.keys()][i] ?? null,
+    get length() {
+      return m.size;
+    },
   };
 }
 
@@ -123,6 +133,30 @@ describe('loadSuggestions', () => {
     localStorage.setItem('wtp:places:v1:sight:35.601,-82.554', JSON.stringify({ at: 0, items: [{ name: 'Old' }] }));
     const stale = await loadSuggestions('sight', origin, { now: CACHE_TTL_MS * 10 });
     expect(stale[0].name).toBe('Old');
+  });
+
+  it('keeps at most MAX_CACHED_PLACE_LISTS place lists, dropping the oldest', async () => {
+    vi.stubGlobal('fetch', router({}));
+    localStorage.setItem('wtp:trips:v1', '[]');
+    for (let i = 0; i < MAX_CACHED_PLACE_LISTS + 5; i++) {
+      await loadSuggestions('outdoors', { lat: i, lon: 0 }, { now: 1000 + i });
+    }
+    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!);
+    const cached = keys.filter((k) => k.startsWith('wtp:places:v1:'));
+    expect(cached).toHaveLength(MAX_CACHED_PLACE_LISTS);
+    expect(cached).not.toContain('wtp:places:v1:outdoors:0.000,0.000');
+    expect(cached).toContain(`wtp:places:v1:outdoors:${MAX_CACHED_PLACE_LISTS + 4}.000,0.000`);
+    expect(localStorage.getItem('wtp:trips:v1')).toBe('[]');
+  });
+
+  it('makes room by dropping old place lists when storage is full', async () => {
+    vi.stubGlobal('localStorage', memoryStorage(900));
+    vi.stubGlobal('fetch', router({}));
+    localStorage.setItem('wtp:trips:v1', '[]');
+    for (let i = 0; i < 6; i++) await loadSuggestions('outdoors', { lat: i, lon: 0 }, { now: 1000 + i });
+    expect(localStorage.getItem('wtp:places:v1:outdoors:5.000,0.000')).not.toBeNull();
+    expect(localStorage.getItem('wtp:places:v1:outdoors:0.000,0.000')).toBeNull();
+    expect(localStorage.getItem('wtp:trips:v1')).toBe('[]');
   });
 
   it('only offers sample places near the sample destination', () => {
