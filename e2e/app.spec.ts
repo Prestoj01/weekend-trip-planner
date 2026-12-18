@@ -26,6 +26,15 @@ test('explains why the trip dates are invalid', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Start planning' })).toBeDisabled();
 });
 
+test('the form heading stays readable while the leave date is cleared', async ({ page }) => {
+  await page.goto('./');
+  const heading = page.locator('.new-trip h2');
+  await expect(heading).toContainText('Plan a trip for');
+  await page.getByLabel('Leave').fill('');
+  await expect(heading).toHaveText('Plan a trip');
+  await expect(page.getByText('Pick both dates.')).toBeVisible();
+});
+
 test('plans a weekend automatically, with undo', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('combobox').fill('Ashe');

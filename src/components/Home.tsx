@@ -92,7 +92,10 @@ export function Home({ trips, onCreate, onDelete }: Props) {
 
       <div className="home-grid">
         <form className="card new-trip" onSubmit={create}>
-          <h2 className="num">Plan a trip for {formatRange(start, end > start ? end : start)}</h2>
+          <h2 className="num">
+            {/* A cleared Leave date is '' and would format as "Invalid Date". */}
+            {start ? `Plan a trip for ${formatRange(start, end > start ? end : start)}` : 'Plan a trip'}
+          </h2>
           <div className="field">
             <label htmlFor="destination">Where to?</label>
             <PlaceSearch id="destination" value={place} onChange={setPlace} />
