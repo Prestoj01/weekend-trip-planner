@@ -1,5 +1,6 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string';
 import type { Activity, PackingItem, Trip } from '../types';
+import { clampTravelers } from './trip';
 
 const TRIPS_KEY = 'wtp:trips:v1';
 
@@ -50,7 +51,7 @@ const CATEGORIES = new Set(['sight', 'outdoors', 'food', 'other']);
 export function normalizeTrip(trip: Trip): Trip {
   return {
     ...trip,
-    travelers: isNum(trip.travelers) && trip.travelers >= 1 ? Math.min(20, Math.round(trip.travelers)) : 1,
+    travelers: isNum(trip.travelers) ? clampTravelers(trip.travelers) : 1,
     activities: trip.activities.map((a) => ({
       ...a,
       category: CATEGORIES.has(a.category) ? a.category : 'other',

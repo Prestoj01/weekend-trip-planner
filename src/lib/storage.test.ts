@@ -67,4 +67,13 @@ describe('normalizeTrip', () => {
       location: undefined,
     });
   });
+
+  it('clamps the traveler count the same way the travelers field does', () => {
+    const trip = sampleTrip();
+    const travelers = (n: unknown) => decodeTrip(encodeTrip({ ...trip, travelers: n } as never))!.travelers;
+    expect(travelers(25)).toBe(20);
+    expect(travelers(2.6)).toBe(3);
+    expect(travelers(0.4)).toBe(1);
+    expect(travelers('4')).toBe(1);
+  });
 });
