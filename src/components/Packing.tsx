@@ -51,11 +51,15 @@ export function Packing({ items, forecast, onChange, onRestore }: Props) {
         </div>
       )}
 
-      {celebrations > 0 && packed === items.length && (
+      {celebrations > 0 && items.length > 0 && packed === items.length && (
         <p className="all-packed" key={celebrations}>
           <Confetti />
           All packed — have a great trip!
         </p>
+      )}
+
+      {items.length === 0 && (
+        <p className="muted small">{onChange ? 'Nothing on the list yet. Add an item below.' : 'Nothing on the list.'}</p>
       )}
 
       <ul className="checklist">
