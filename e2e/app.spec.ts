@@ -292,6 +292,27 @@ test.describe('sample trip', () => {
     await expect(page.getByText(/All packed/)).toBeVisible();
   });
 
+  test('shows the share link in a dialog when the clipboard is blocked', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'phones use the share sheet');
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: () => Promise.reject(new DOMException('blocked', 'NotAllowedError')) },
+      });
+    });
+    await page.getByRole('button', { name: 'Share' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Share your trip' });
+    await expect(dialog).toBeVisible();
+    const link = dialog.getByRole('textbox', { name: 'Share link' });
+    await expect(link).toHaveValue(/#\/share\//);
+    await expect(link).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await page.getByRole('button', { name: 'Share' }).click();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toBeHidden();
+  });
+
   test('share link opens a read-only copy that can be saved', async ({ page, context, browserName }, info) => {
     test.skip(info.project.name !== 'desktop' || browserName !== 'chromium', 'clipboard flow is desktop-only');
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);

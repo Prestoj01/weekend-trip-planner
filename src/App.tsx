@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { ComparePage } from './components/ComparePage';
+import { CopyLinkDialog } from './components/CopyLinkDialog';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Home } from './components/Home';
 import { useToast } from './components/Toast';
@@ -116,6 +118,8 @@ export default function App() {
 }
 
 function TripActions({ trip, onToast, onDelete }: { trip: Trip; onToast: (m: string) => void; onDelete: () => void }) {
+  const [copyUrl, setCopyUrl] = useState<string | null>(null);
+
   const share = async () => {
     const url = `${location.origin}${location.pathname}#/share/${encodeTrip(trip)}`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
@@ -130,7 +134,7 @@ function TripActions({ trip, onToast, onDelete }: { trip: Trip; onToast: (m: str
       await navigator.clipboard.writeText(url);
       onToast('Share link copied to clipboard');
     } catch {
-      window.prompt('Copy this link to share your trip:', url);
+      setCopyUrl(url);
     }
   };
 
@@ -189,6 +193,7 @@ function TripActions({ trip, onToast, onDelete }: { trip: Trip; onToast: (m: str
       <button className="btn danger small" onClick={onDelete}>
         Delete
       </button>
+      {copyUrl && <CopyLinkDialog url={copyUrl} onClose={() => setCopyUrl(null)} />}
     </>
   );
 }
