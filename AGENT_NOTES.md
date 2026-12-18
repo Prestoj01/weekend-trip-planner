@@ -2,6 +2,26 @@
 
 Log kept by the daily code-improvement agent. Each run adds a dated entry; the dates decide which repo the agent works on next.
 
+## 2026-12-18
+
+Lint, unit tests (85 → 91), type check, build and the full e2e suite (desktop + mobile, 51 → 56 passed) ran locally and passed before pushing. e2e again used the pre-installed Chromium through an uncommitted local config. The production preview was loaded headless with the external APIs blocked: home, trip and compare pages rendered with no console errors, and the new share dialog was checked in light and dark mode.
+
+Changed:
+- Home: the form heading reads "Plan a trip" while the leave date is cleared, instead of "Plan a trip for Invalid Date – …" (e2e test).
+- Packing: empty state when the list has no items; "All packed" no longer stays up after every item is removed (component tests).
+- Packing: typing an item that's already on the list keeps the text and shows a toast, instead of clearing the field and doing nothing.
+- `normalizeTrip` uses the shared `clampTravelers` (same 1–20 rounding as the travelers field).
+- Share: when the clipboard is blocked, the link opens in an in-page `<dialog>` (`CopyLinkDialog`) with the link selected, a Copy retry and Done/Escape, replacing `window.prompt` (e2e test fakes a blocked clipboard).
+- Trip dates editor: the start date gets focus when it opens, Escape cancels, and focus goes back to the "change" button (now labelled "Change dates") (e2e test).
+- Places cache: at most 60 place lists in localStorage, oldest dropped first; if a write hits the quota, the older half of the cached lists is dropped and the write retried once. Before, cached lists were never removed and could fill the quota that saved trips share.
+- README: mentions the share dialog, the cache limit and `CopyLinkDialog`.
+
+Ideas for later:
+- Main bundle is ~117 KB gzipped; dnd-kit and the Itinerary are on the home page for the preview figure. Lazy-loading the preview or splitting dnd-kit could cut first load (check with `vite build` output before and after).
+- `saveTrips` swallows a quota error silently; a toast ("Couldn't save — browser storage is full") would tell the user their edits aren't persisting.
+- Weather section has `aria-live="polite"` on the whole card, so screen readers may read every forecast tile when it loads; a short live summary ("Forecast loaded") would be quieter.
+- `.nvmrc` with Node 24 to match CI (agent environment had Node 22; everything still passed).
+
 ## 2026-12-12
 
 Lint, unit tests (74 → 85), type check, build and the full e2e suite (desktop + mobile, 51 passed) ran locally and passed before pushing. e2e again used the pre-installed Chromium through an uncommitted local config. The production preview was also loaded headless with the external APIs blocked: home, trip and compare pages rendered with no console errors.

@@ -16,7 +16,7 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 - **Plan my weekend.** One click fills open time slots from nearby places. The arrival day starts mid-afternoon and the departure day ends after lunch. Rainy days get indoor picks, and consecutive stops are chosen close together. It runs on plain rules, with no AI service.
 - **Itinerary.** Days are laid out as ticket stubs. Stops have times, costs and notes, and the app estimates the walk or drive time between them.
 - **Drag and drop.** Stops can be moved between days, or reordered within a day while the time slots stay put. Works with mouse, touch and keyboard.
-- **Things to do nearby.** Sights and outdoor spots come from Wikipedia, and food and drink from Photon; both are fast. Richer OpenStreetMap (Overpass) data is merged in when the public servers respond. Results are cached per city, and the sample trip works even if every source is down.
+- **Things to do nearby.** Sights and outdoor spots come from Wikipedia, and food and drink from Photon; both are fast. Richer OpenStreetMap (Overpass) data is merged in when the public servers respond. Results are cached per city (the 60 most recent place lists are kept), and the sample trip works even if every source is down.
 - **Opening hours.** Suggestions show the day's hours (for example "Closed Mondays"), stops warn when you've planned them while closed, and the planner avoids closed places.
 - **Map.** Each day's route draws itself in that day's colour, and a marker travels it stop to stop.
 - **Weather.** A 16-day forecast with sunrise and sunset. Each tile animates its conditions: rain, snow, fog, sun rays or lightning. Temperatures switch between °C and °F; the default follows your browser's locale and your choice is remembered.
@@ -25,7 +25,7 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 
 **Sharing**
 
-- **Share links.** The whole trip is compressed into the URL; anyone can open it read-only and save a copy.
+- **Share links.** The whole trip is compressed into the URL; anyone can open it read-only and save a copy. If the browser blocks the clipboard, the link opens in a dialog to copy by hand.
 - **Ticket image.** A 1080×1350 "admit one" ticket with a scannable QR code (shared via the share sheet on phones).
 - **Calendar file** (`.ics`) and a print layout.
 
@@ -66,7 +66,7 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 ```
 src/
   components/   Home, ComparePage, HeroScene, TripView, Itinerary (dnd), TripMap, Suggestions,
-                PlaceSearch, TravelersInput, Hours, Packing, Budget, Toast, ErrorBoundary…
+                PlaceSearch, TravelersInput, Hours, Packing, Budget, Toast, CopyLinkDialog, ErrorBoundary…
   hooks/        useTrips, useForecast, useHashRoute, useTempUnit, useTilt, useOffscreenPause
   lib/          Pure logic: planner, compare, travel, trip, dates, hours, api (+cache), weather,
                 packing, storage/share, ics, scene, ticketImage
