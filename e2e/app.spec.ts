@@ -237,6 +237,20 @@ test.describe('sample trip', () => {
     await expect(page.getByRole('tabpanel', { name: 'Sights' })).toBeVisible();
   });
 
+  test('the dates editor works from the keyboard and Escape cancels it', async ({ page }) => {
+    const change = page.getByRole('button', { name: 'Change dates' });
+    await change.click();
+    const start = page.getByLabel('Start date');
+    await expect(start).toBeFocused();
+    const before = await start.inputValue();
+    await start.fill('2030-01-04');
+    await page.keyboard.press('Escape');
+    await expect(start).toBeHidden();
+    await expect(change).toBeFocused();
+    await change.click();
+    await expect(page.getByLabel('Start date')).toHaveValue(before);
+  });
+
   test('travelers can be cleared and retyped', async ({ page }) => {
     const travelers = page.getByRole('spinbutton', { name: 'Travelers' });
     await travelers.fill('');

@@ -40,6 +40,15 @@ export function TripView({ trip, onChange, actions }: Props) {
   const [focus, setFocus] = useState<{ lat: number; lon: number; key: number } | null>(null);
   const [targetDay, setTargetDay] = useState(days[0]);
   const [editingDates, setEditingDates] = useState(false);
+  // After the date editor closes, put keyboard focus back on its "change" button.
+  const changeDatesRef = useRef<HTMLButtonElement>(null);
+  const refocusChangeDates = useRef(false);
+  useEffect(() => {
+    if (!editingDates && refocusChangeDates.current) {
+      refocusChangeDates.current = false;
+      changeDatesRef.current?.focus();
+    }
+  }, [editingDates]);
   const [highlightIds, setHighlightIds] = useState<string[]>([]);
   const [planning, setPlanning] = useState(false);
   const toast = useToast();
@@ -151,13 +160,25 @@ export function TripView({ trip, onChange, actions }: Props) {
               {placeLabel(trip.destination)}
             </span>
             {editingDates && onChange ? (
-              <DateEditor trip={trip} onDone={() => setEditingDates(false)} onChange={onChange} />
+              <DateEditor
+                trip={trip}
+                onDone={() => {
+                  refocusChangeDates.current = true;
+                  setEditingDates(false);
+                }}
+                onChange={onChange}
+              />
             ) : (
               <span className="with-icon">
                 <CalendarDays size={16} strokeWidth={ICON_STROKE} aria-hidden />
                 {formatRange(trip.startDate, trip.endDate)}
                 {onChange && (
-                  <button className="link-btn" onClick={() => setEditingDates(true)}>
+                  <button
+                    ref={changeDatesRef}
+                    className="link-btn"
+                    aria-label="Change dates"
+                    onClick={() => setEditingDates(true)}
+                  >
                     change
                   </button>
                 )}
@@ -335,6 +356,12 @@ function DateEditor({ trip, onChange, onDone }: { trip: Trip; onChange: (t: Trip
   return (
     <form
       className="date-editor"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          onDone();
+        }
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;
@@ -345,6 +372,7 @@ function DateEditor({ trip, onChange, onDone }: { trip: Trip; onChange: (t: Trip
       <input
         type="date"
         aria-label="Start date"
+        autoFocus
         value={start}
         onChange={(e) => {
           const v = e.target.value;
