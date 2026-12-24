@@ -2,6 +2,25 @@
 
 Log kept by the daily code-improvement agent. Each run adds a dated entry; the dates decide which repo the agent works on next.
 
+## 2026-12-24
+
+Lint, unit tests (91 → 95), type check, build and the full e2e suite (desktop + mobile, 56 → 62 passed) ran locally under Node 24 and passed before pushing. e2e again used the pre-installed Chromium through an uncommitted local config. The production preview was loaded headless with the external APIs blocked: home, trip and compare pages rendered with no console errors.
+
+Changed:
+- Place search: the spinner no longer sticks after a search is cancelled (query cut below two letters, or a result picked while a newer search was loading) (component tests, new `PlaceSearch.test.tsx`).
+- `saveTrips` returns whether the write worked; `useTrips(onSaveError)` shows a toast once per run of failures, not on page load (hook tests, new `trips.test.ts`).
+- Weather card and "Things to do" panel: a visually hidden status line replaces `aria-live` on the whole section; place-search error is `role="alert"` (e2e check).
+- Return / End date pickers have `max` = start + 6 days on the home form and the trip page's date editor (e2e test).
+- Compare page: "Try again" button when every forecast fails; the error hides once no places are left (2 e2e tests).
+- Compare page: status line ("Ranked 4 places. Best bet: …") instead of `aria-live` on the results; location error is `role="alert"`.
+- `.nvmrc` (24); README notes the storage toast, retry buttons and status lines.
+
+Ideas for later:
+- Main bundle is ~117 KB gzipped; dnd-kit and the Itinerary are on the home page for the preview figure. Lazy-loading the preview or splitting dnd-kit could cut first load (check with `vite build` output before and after).
+- Compare page: adding a duplicate place, or a 6th, does nothing silently; a short hint would explain why.
+- Home: "Start planning" is disabled with no hint until a destination is picked from the list (typing a city without choosing a suggestion leaves it disabled).
+- Compare page still writes `wtp:compare:v1` on first render (same pattern `useTrips` dropped today); harmless but redundant.
+
 ## 2026-12-18
 
 Lint, unit tests (85 → 91), type check, build and the full e2e suite (desktop + mobile, 51 → 56 passed) ran locally and passed before pushing. e2e again used the pre-installed Chromium through an uncommitted local config. The production preview was loaded headless with the external APIs blocked: home, trip and compare pages rendered with no console errors, and the new share dialog was checked in light and dark mode.
