@@ -26,6 +26,14 @@ test('explains why the trip dates are invalid', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Start planning' })).toBeDisabled();
 });
 
+test('the return date picker stops at the longest allowed trip', async ({ page }) => {
+  await page.goto('./');
+  await page.getByLabel('Leave').fill('2027-03-05');
+  // 7 days at most: Friday 5 March through Thursday 11 March.
+  await expect(page.getByLabel('Return')).toHaveAttribute('max', '2027-03-11');
+  await expect(page.getByLabel('Return')).toHaveAttribute('min', '2027-03-05');
+});
+
 test('the form heading stays readable while the leave date is cleared', async ({ page }) => {
   await page.goto('./');
   const heading = page.locator('.new-trip h2');

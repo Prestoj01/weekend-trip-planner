@@ -117,7 +117,15 @@ export function Home({ trips, onCreate, onDelete }: Props) {
             </div>
             <div className="field">
               <label htmlFor="end">Return</label>
-              <input id="end" type="date" min={start} value={end} onChange={(e) => setEnd(e.target.value)} required />
+              <input
+                id="end"
+                type="date"
+                min={start}
+                max={start ? addDays(start, MAX_TRIP_DAYS - 1) : undefined}
+                value={end}
+                onChange={(e) => setEnd(e.target.value)}
+                required
+              />
             </div>
             <div className="field narrow">
               <label htmlFor="travelers">Travelers</label>

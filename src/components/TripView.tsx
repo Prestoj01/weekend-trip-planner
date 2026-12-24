@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForecast, useTempUnit } from '../hooks';
 import { useOffscreenPause } from '../hooks/useOffscreenPause';
-import { addDays, dateRangeError, daysUntil, eachDay, formatRange, formatTime } from '../lib/dates';
+import { addDays, dateRangeError, daysUntil, eachDay, formatRange, formatTime, MAX_TRIP_DAYS } from '../lib/dates';
 import { newId } from '../lib/storage';
 import { rescheduleTrip } from '../lib/trip';
 import { placeLabel } from '../lib/labels';
@@ -392,7 +392,14 @@ function DateEditor({ trip, onChange, onDone }: { trip: Trip; onChange: (t: Trip
         }}
       />
       <span>→</span>
-      <input type="date" aria-label="End date" min={start} value={end} onChange={(e) => setEnd(e.target.value)} />
+      <input
+        type="date"
+        aria-label="End date"
+        min={start}
+        max={start ? addDays(start, MAX_TRIP_DAYS - 1) : undefined}
+        value={end}
+        onChange={(e) => setEnd(e.target.value)}
+      />
       <button className="btn primary small" disabled={!valid}>
         Save
       </button>
