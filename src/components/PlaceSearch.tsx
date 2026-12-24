@@ -121,7 +121,7 @@ export function PlaceSearch({ id, value, onChange }: Props) {
           )}
         </ul>
       )}
-      {status === 'error' && <p className="field-error">Couldn't reach the place search. Try again.</p>}
+      {status === 'error' && <p className="field-error" role="alert">Couldn't reach the place search. Try again.</p>}
     </div>
   );
 }

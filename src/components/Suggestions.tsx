@@ -122,9 +122,18 @@ export function Suggestions({
         id={`${baseId}-panel`}
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${tab}`}
-        aria-live="polite"
         className="suggestion-panel"
       >
+        {/* One short announcement instead of a live region over the whole list. */}
+        <p className="sr-only" role="status">
+          {current?.status === 'error'
+            ? "Couldn't load nearby places."
+            : current?.status === 'ready'
+              ? current.items.length > 0
+                ? `${current.items.length} ${current.items.length === 1 ? 'place' : 'places'} nearby.`
+                : 'Nothing found nearby.'
+              : ''}
+        </p>
         {(!current || current.status === 'loading') && (
           <ul className="suggestion-list">
             {Array.from({ length: 5 }, (_, i) => (

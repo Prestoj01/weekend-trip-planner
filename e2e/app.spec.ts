@@ -290,10 +290,13 @@ test.describe('sample trip', () => {
     await page.reload();
     const weather = page.locator('section.weather');
     await expect(weather.getByText('Forecast unavailable right now.')).toBeVisible();
+    // Screen readers hear one short status line, not every forecast tile.
+    await expect(weather.getByRole('status')).toHaveText('Forecast unavailable.');
     fail = false;
     await weather.getByRole('button', { name: 'Try again' }).click();
     await expect(weather.locator('.forecast li').first()).toBeVisible();
     await expect(weather.getByText('Forecast unavailable right now.')).toBeHidden();
+    await expect(weather.getByRole('status')).toHaveText(/^Forecast loaded for \d+ days?\.$/);
   });
 
   test('shows the forecast and celebrates a fully packed bag', async ({ page }) => {

@@ -203,7 +203,17 @@ export function TripView({ trip, onChange, actions }: Props) {
         {actions && <div className="trip-actions">{actions}</div>}
       </header>
 
-      <section className="card weather" aria-live="polite" ref={weatherRef}>
+      <section className="card weather" ref={weatherRef}>
+        {/* One short announcement instead of a live region over every forecast tile. */}
+        <p className="sr-only" role="status">
+          {forecastState.status === 'loading'
+            ? ''
+            : forecastState.status === 'error'
+              ? 'Forecast unavailable.'
+              : forecast.length > 0
+                ? `Forecast loaded for ${forecast.length} ${forecast.length === 1 ? 'day' : 'days'}.`
+                : 'No forecast for these dates yet.'}
+        </p>
         <header className="section-head">
           <h2>Weather in {trip.destination.name}</h2>
           <div className="unit-toggle" role="group" aria-label="Temperature unit">
