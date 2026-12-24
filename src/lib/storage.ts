@@ -76,11 +76,13 @@ export function loadTrips(): Trip[] {
   }
 }
 
-export function saveTrips(trips: Trip[]): void {
+/** Returns false when the write failed (storage full or disabled); the app still works in-memory. */
+export function saveTrips(trips: Trip[]): boolean {
   try {
     localStorage.setItem(TRIPS_KEY, JSON.stringify(trips));
+    return true;
   } catch {
-    // Storage full or disabled (e.g. private mode); the app still works in-memory.
+    return false;
   }
 }
 

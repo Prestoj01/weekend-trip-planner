@@ -13,8 +13,10 @@ import type { Trip } from './types';
 
 export default function App() {
   const route = useHashRoute();
-  const { trips, upsert, remove } = useTrips();
   const toast = useToast();
+  const { trips, upsert, remove } = useTrips(() =>
+    toast("Couldn't save your changes: this browser's storage is full or blocked. They'll be lost when you close the tab."),
+  );
 
   const deleteTrip = (trip: Trip, { returnTo }: { returnTo?: string } = {}) => {
     remove(trip.id);

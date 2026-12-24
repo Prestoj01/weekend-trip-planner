@@ -1,12 +1,29 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchForecast } from '../lib/api';
 import { loadTrips, saveTrips } from '../lib/storage';
 import type { DailyWeather, TempUnit, Trip } from '../types';
 
-export function useTrips() {
+/**
+ * Saved trips, kept in localStorage. `onSaveError` runs when a save fails (storage full or
+ * blocked), once per run of failures, so the user learns their edits only live in this tab.
+ */
+export function useTrips(onSaveError?: () => void) {
   const [trips, setTrips] = useState<Trip[]>(loadTrips);
+  const loaded = useRef(trips);
+  const failing = useRef(false);
+  const onError = useRef(onSaveError);
+  useEffect(() => {
+    onError.current = onSaveError;
+  });
 
-  useEffect(() => saveTrips(trips), [trips]);
+  useEffect(() => {
+    // Nothing changed yet: writing back what was just read would only warn about blocked storage
+    // on every page load.
+    if (trips === loaded.current) return;
+    const ok = saveTrips(trips);
+    if (!ok && !failing.current) onError.current?.();
+    failing.current = !ok;
+  }, [trips]);
 
   // Keep multiple open tabs in sync.
   useEffect(() => {
