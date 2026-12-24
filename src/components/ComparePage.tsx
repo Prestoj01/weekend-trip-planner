@@ -57,6 +57,8 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
   const [fromKey, setFromKey] = useState(0);
   const [locating, setLocating] = useState<'idle' | 'busy' | 'denied'>('idle');
   const [results, setResults] = useState<Results>({ status: 'idle' });
+  // Bumped by "Try again" to re-run the forecast fetches.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     try {
@@ -89,7 +91,7 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
     return () => ctrl.abort();
     // `days` is derived from today's date; placesKey captures the list contents.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placesKey, from]);
+  }, [placesKey, from, attempt]);
 
   const update = (next: Partial<Saved>) => setSaved((s) => ({ ...s, ...next }));
 
@@ -213,8 +215,13 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
             ))}
           </ol>
         )}
-        {results.status === 'error' && (
-          <p className="muted">Couldn't load forecasts right now — try again in a minute.</p>
+        {results.status === 'error' && places.length > 0 && (
+          <div className="empty">
+            <p className="muted">Couldn't load forecasts right now.</p>
+            <button className="btn ghost small" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </button>
+          </div>
         )}
         {results.status === 'ready' && places.length > 0 && (
           <ol className="ranked">

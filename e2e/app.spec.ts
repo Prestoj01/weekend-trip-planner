@@ -105,6 +105,37 @@ test('compares destinations by weekend weather and drive time', async ({ page })
   await expect(page.getByRole('textbox', { name: 'Trip name' })).toHaveValue('Weekend in Chattanooga');
 });
 
+test('compare page offers to retry when every forecast fails', async ({ page }) => {
+  let fail = true;
+  await page.unroute('https://api.open-meteo.com/**');
+  await page.route('https://api.open-meteo.com/**', (r) =>
+    fail ? r.fulfill({ status: 503, body: 'busy' }) : r.fulfill({ json: forecastFixture() }),
+  );
+  await page.goto('./#/compare');
+  await page.getByRole('button', { name: /Try an example/ }).click();
+  const results = page.locator('.compare-results');
+  await expect(results.getByText("Couldn't load forecasts right now.")).toBeVisible();
+
+  fail = false;
+  await results.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.ranked-card')).toHaveCount(4);
+  await expect(results.getByText("Couldn't load forecasts right now.")).toBeHidden();
+});
+
+test('compare page drops the error once every place is removed', async ({ page }) => {
+  await page.unroute('https://api.open-meteo.com/**');
+  await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ status: 503, body: 'busy' }));
+  await page.goto('./#/compare');
+  await page.getByRole('button', { name: /Try an example/ }).click();
+  await expect(page.getByText("Couldn't load forecasts right now.")).toBeVisible();
+  const removeButtons = page.getByRole('button', { name: /^Remove / });
+  for (let left = await removeButtons.count(); left > 0; left--) {
+    await removeButtons.first().click();
+    await expect(removeButtons).toHaveCount(left - 1);
+  }
+  await expect(page.getByText("Couldn't load forecasts right now.")).toBeHidden();
+});
+
 test.describe('sample trip', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('./');
