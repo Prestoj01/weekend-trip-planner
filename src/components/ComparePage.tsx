@@ -160,7 +160,11 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
               {locating === 'busy' ? 'Locating…' : 'Use my location'}
             </button>
           </div>
-          {locating === 'denied' && <p className="field-error">Couldn't get your location — type a city instead.</p>}
+          {locating === 'denied' && (
+            <p className="field-error" role="alert">
+              Couldn't get your location — type a city instead.
+            </p>
+          )}
         </div>
 
         <div className="field">
@@ -207,7 +211,17 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
         )}
       </section>
 
-      <section className="compare-results" aria-live="polite">
+      <section className="compare-results">
+        {/* One short announcement instead of a live region over every ranked card. */}
+        <p className="sr-only" role="status">
+          {places.length === 0
+            ? ''
+            : results.status === 'error'
+              ? "Couldn't load forecasts."
+              : results.status === 'ready' && results.ranked[0]
+                ? `Ranked ${results.ranked.length} ${results.ranked.length === 1 ? 'place' : 'places'}. Best bet: ${results.ranked[0].place.name}.`
+                : ''}
+        </p>
         {results.status === 'loading' && places.length > 0 && (
           <ol className="ranked">
             {places.map((p) => (

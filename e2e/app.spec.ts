@@ -100,6 +100,9 @@ test('compares destinations by weekend weather and drive time', async ({ page })
   await expect(cards.first().getByRole('heading')).toHaveText('Chattanooga');
   await expect(cards.last().getByRole('heading')).toHaveText('Savannah');
   await expect(cards.first()).toContainText(/drive/);
+  await expect(page.locator('.compare-results').getByRole('status')).toHaveText(
+    'Ranked 4 places. Best bet: Chattanooga.',
+  );
 
   await cards.first().getByRole('button', { name: 'Plan this trip' }).click();
   await expect(page.getByRole('textbox', { name: 'Trip name' })).toHaveValue('Weekend in Chattanooga');
