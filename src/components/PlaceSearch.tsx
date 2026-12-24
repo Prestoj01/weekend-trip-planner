@@ -45,8 +45,11 @@ export function PlaceSearch({ id, value, onChange }: Props) {
     };
   }, [query, value]);
 
+  // Changing the query aborts any search in flight, and an aborted search never settles its
+  // status, so the paths that start no new search clear the spinner themselves.
   const choose = (p: Place) => {
     skipNext.current = true;
+    setStatus('idle');
     setQuery(placeLabel(p));
     setOpen(false);
     onChange(p);
@@ -85,6 +88,7 @@ export function PlaceSearch({ id, value, onChange }: Props) {
           if (e.target.value.trim().length < 2) {
             setResults([]);
             setOpen(false);
+            setStatus('idle');
           }
           if (value) onChange(null);
         }}
