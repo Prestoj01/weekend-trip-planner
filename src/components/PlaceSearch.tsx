@@ -7,10 +7,12 @@ interface Props {
   id?: string;
   value: Place | null;
   onChange: (place: Place | null) => void;
+  /** Called with the box's text as the user types (before a place is chosen). */
+  onQueryChange?: (query: string) => void;
 }
 
 /** Debounced, keyboard-navigable city autocomplete (ARIA combobox pattern). */
-export function PlaceSearch({ id, value, onChange }: Props) {
+export function PlaceSearch({ id, value, onChange, onQueryChange }: Props) {
   const [query, setQuery] = useState(value ? placeLabel(value) : '');
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
@@ -85,6 +87,7 @@ export function PlaceSearch({ id, value, onChange }: Props) {
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
+          onQueryChange?.(e.target.value);
           if (e.target.value.trim().length < 2) {
             setResults([]);
             setOpen(false);

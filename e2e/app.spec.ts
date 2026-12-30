@@ -26,6 +26,18 @@ test('explains why the trip dates are invalid', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Start planning' })).toBeDisabled();
 });
 
+test('asks to pick a destination from the list when one is only typed', async ({ page }) => {
+  await page.goto('./');
+  const hint = page.getByText('Pick a place from the suggestions to start planning.');
+  await expect(hint).toBeHidden();
+  await page.getByRole('combobox').fill('Ashe');
+  await expect(hint).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start planning' })).toBeDisabled();
+  await page.getByRole('option', { name: /Asheville/ }).click();
+  await expect(hint).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Start planning' })).toBeEnabled();
+});
+
 test('the return date picker stops at the longest allowed trip', async ({ page }) => {
   await page.goto('./');
   await page.getByLabel('Leave').fill('2027-03-05');

@@ -22,6 +22,9 @@ interface Props {
 export function Home({ trips, onCreate, onDelete }: Props) {
   const weekend = nextWeekend();
   const [place, setPlace] = useState<Place | null>(null);
+  // Text typed in "Where to?"; a place only counts once it's picked from the suggestions.
+  const [typed, setTyped] = useState('');
+  const needsPick = !place && typed.trim().length >= 2;
   const [name, setName] = useState('');
   const [start, setStart] = useState(weekend.start);
   const [end, setEnd] = useState(weekend.end);
@@ -98,7 +101,7 @@ export function Home({ trips, onCreate, onDelete }: Props) {
           </h2>
           <div className="field">
             <label htmlFor="destination">Where to?</label>
-            <PlaceSearch id="destination" value={place} onChange={setPlace} />
+            <PlaceSearch id="destination" value={place} onChange={setPlace} onQueryChange={setTyped} />
           </div>
           <div className="row">
             <div className="field">
@@ -150,8 +153,16 @@ export function Home({ trips, onCreate, onDelete }: Props) {
               {dateError}
             </p>
           )}
+          <p id="destination-hint" className="muted small field-note" role="status">
+            {needsPick ? 'Pick a place from the suggestions to start planning.' : ''}
+          </p>
           <div className="actions">
-            <button type="submit" className="btn primary large" disabled={!place || !!dateError}>
+            <button
+              type="submit"
+              className="btn primary large"
+              disabled={!place || !!dateError}
+              aria-describedby={needsPick ? 'destination-hint' : undefined}
+            >
               Start planning
             </button>
             <button type="button" className="link-btn" onClick={openSample}>
