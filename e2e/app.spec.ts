@@ -26,6 +26,20 @@ test('explains why the trip dates are invalid', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Start planning' })).toBeDisabled();
 });
 
+test('each page has its own tab title', async ({ page }) => {
+  await page.goto('./');
+  await expect(page).toHaveTitle('Friday Ticket — Weekend Trip Planner');
+  await page.getByRole('link', { name: /Compare destinations/ }).click();
+  await expect(page).toHaveTitle('Compare destinations — Friday Ticket');
+  await page.goto('./#/trip/missing');
+  await expect(page).toHaveTitle('Trip not found — Friday Ticket');
+  await page.goto('./');
+  await page.getByRole('button', { name: /sample trip/i }).click();
+  await expect(page).toHaveTitle('Blue Ridge Getaway — Friday Ticket');
+  await page.getByRole('textbox', { name: 'Trip name' }).fill('Mountain weekend');
+  await expect(page).toHaveTitle('Mountain weekend — Friday Ticket');
+});
+
 test('asks to pick a destination from the list when one is only typed', async ({ page }) => {
   await page.goto('./');
   const hint = page.getByText('Pick a place from the suggestions to start planning.');

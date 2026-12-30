@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ComparePage } from './components/ComparePage';
 import { CopyLinkDialog } from './components/CopyLinkDialog';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -10,6 +10,8 @@ import { buildIcs, downloadFile } from './lib/ics';
 import { decodeTrip, encodeTrip, newId } from './lib/storage';
 import { Ticket } from 'lucide-react';
 import type { Trip } from './types';
+
+const HOME_TITLE = 'Friday Ticket — Weekend Trip Planner';
 
 export default function App() {
   const route = useHashRoute();
@@ -33,9 +35,12 @@ export default function App() {
 
   const [page, param] = route;
   let content: React.ReactNode;
+  // Each page gets its own tab title, so tabs, history and screen readers can tell them apart.
+  let title = '';
 
   if (page === 'trip') {
     const trip = trips.find((t) => t.id === param);
+    title = trip ? trip.name.trim() || 'Untitled trip' : 'Trip not found';
     content = trip ? (
       <TripView
         key={trip.id}
@@ -57,6 +62,7 @@ export default function App() {
     );
   } else if (page === 'share' && param) {
     const shared = decodeTrip(param);
+    title = shared ? `${shared.name.trim() || 'Untitled trip'} (shared)` : 'Trip not found';
     content = shared ? (
       <>
         <div className="banner">
@@ -79,6 +85,7 @@ export default function App() {
       <NotFound message="This share link looks broken or incomplete." />
     );
   } else if (page === 'compare') {
+    title = 'Compare destinations';
     content = <ComparePage onCreate={upsert} />;
   } else {
     content = (
@@ -92,6 +99,10 @@ export default function App() {
       />
     );
   }
+
+  useEffect(() => {
+    document.title = title ? `${title} — Friday Ticket` : HOME_TITLE;
+  }, [title]);
 
   return (
     <>
