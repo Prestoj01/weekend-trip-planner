@@ -3,6 +3,9 @@ import { formatDay } from '../lib/dates';
 import { CATEGORY_LABELS } from '../lib/labels';
 import type { Activity, ActivityCategory } from '../types';
 
+/** Highest cost one activity can have; stops a typo like 10000000 from swamping the budget. */
+const MAX_COST = 100_000;
+
 interface Props {
   initial?: Activity;
   date: string;
@@ -28,7 +31,10 @@ export function ActivityForm({ initial, date, days, onSave, onCancel, onDelete }
       title: title.trim(),
       date: day,
       time: time || undefined,
-      cost: Number.isFinite(parsedCost) && parsedCost > 0 ? Math.round(parsedCost * 100) / 100 : undefined,
+      cost:
+        Number.isFinite(parsedCost) && parsedCost > 0
+          ? Math.round(Math.min(parsedCost, MAX_COST) * 100) / 100
+          : undefined,
       notes: notes.trim() || undefined,
       category,
       location: initial?.location,
@@ -42,7 +48,11 @@ export function ActivityForm({ initial, date, days, onSave, onCancel, onDelete }
         aria-label="Activity"
         placeholder="What are you doing?"
         value={title}
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          // `required` accepts spaces alone, which would then be dropped silently on submit.
+          e.target.setCustomValidity(e.target.value && !e.target.value.trim() ? 'Give this activity a name.' : '');
+        }}
         maxLength={80}
         autoFocus
         required
@@ -55,6 +65,7 @@ export function ActivityForm({ initial, date, days, onSave, onCancel, onDelete }
             aria-label="Cost"
             type="number"
             min={0}
+            max={MAX_COST}
             step="0.01"
             inputMode="decimal"
             placeholder="Cost"

@@ -205,6 +205,28 @@ test.describe('sample trip', () => {
     await expect(page.getByText('$697')).toBeVisible(); // 685 + 12
   });
 
+  test('won\'t add an activity with a blank name or an out-of-range cost', async ({ page }) => {
+    const friday = page.locator('.day').first();
+    const before = await friday.locator('.activity').count();
+    await friday.getByRole('button', { name: '+ Add activity' }).click();
+    const title = friday.getByRole('textbox', { name: 'Activity' });
+    await title.fill('   ');
+    await friday.getByRole('button', { name: 'Add', exact: true }).click();
+    expect(await title.evaluate((el: HTMLInputElement) => el.validationMessage)).toBe('Give this activity a name.');
+    await expect(friday.locator('.activity')).toHaveCount(before);
+
+    await title.fill('Fancy dinner');
+    const cost = friday.getByRole('spinbutton', { name: 'Cost' });
+    await cost.fill('2500000');
+    await friday.getByRole('button', { name: 'Add', exact: true }).click();
+    expect(await cost.evaluate((el: HTMLInputElement) => el.validity.rangeOverflow)).toBe(true);
+    await expect(friday.locator('.activity')).toHaveCount(before);
+
+    await cost.fill('80');
+    await friday.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(friday.getByText('Fancy dinner')).toBeVisible();
+  });
+
   test('drags a stop to another day', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'mouse drag');
     const handle = page.getByRole('button', { name: 'Move Brewery crawl' });
