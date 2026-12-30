@@ -12,7 +12,7 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 
 **Planning**
 
-- **Where should I go this weekend?** Compare up to five cities. They're ranked by the weekend forecast and the drive time from where you are, and the winner becomes a trip in one click.
+- **Where should I go this weekend?** Compare up to five cities (the page says so when a place is already listed or the list is full). They're ranked by the weekend forecast and the drive time from where you are, and the winner becomes a trip in one click.
 - **Plan my weekend.** One click fills open time slots from nearby places. The arrival day starts mid-afternoon and the departure day ends after lunch. Rainy days get indoor picks, and consecutive stops are chosen close together. It runs on plain rules, with no AI service.
 - **Itinerary.** Days are laid out as ticket stubs. Stops have times, costs and notes, and the app estimates the walk or drive time between them.
 - **Drag and drop.** Stops can be moved between days, or reordered within a day while the time slots stay put. Works with mouse, touch and keyboard.
@@ -47,7 +47,7 @@ Plan a weekend away on one page: the forecast, things to do nearby, a day-by-day
 - **Pure, tested core.** Planning, drag-and-drop moves, travel estimates, rescheduling, budget, `.ics` export, share encoding and the suggestion cache are all plain functions in `src/lib`, covered by Vitest.
 - **End-to-end tests.** Playwright runs on desktop and mobile against the production build. Open-Meteo, Overpass and map tiles are mocked, so runs are fast and deterministic. The suite covers trip creation, the planner, drag and drop (mouse and keyboard), undo, the share round trip, OpenStreetMap outages, offline reloads, and decoding the ticket's QR code with `jsQR`.
 - **Performance.** Leaflet and the ticket renderer load on demand (the main bundle is about 117 KB gzipped). Decorative animation pauses when scrolled out of view.
-- **Accessibility.** axe (WCAG 2.1 AA) scans every page in light and dusk modes in CI. The app also supports keyboard drag-and-drop, the ARIA combobox pattern and `prefers-reduced-motion`. When the forecast, nearby places or the compare ranking load, screen readers hear one short status line instead of every tile.
+- **Accessibility.** axe (WCAG 2.1 AA) scans every page in light and dusk modes in CI. The app also supports keyboard drag-and-drop, the ARIA combobox pattern and `prefers-reduced-motion`. When the forecast, nearby places, place-search results or the compare ranking load, screen readers hear one short status line instead of every tile. Each page sets its own tab title (the trip's name on trip pages).
 - **Resilience.** An error boundary shows a friendly crash screen with a backup download, and stored or shared trips are validated and repaired on load. If browser storage is full or blocked, a toast says edits won't be kept after the tab closes. Failed forecast loads on the trip and compare pages have a Try again button. A live smoke test (`LIVE=1 npx playwright test e2e/live.spec.ts --project=desktop`) checks the deployed site against the real APIs; set `LIVE_URL` to point it at another deployment.
 - **Opening hours parser.** A small parser covers the common forms of OpenStreetMap's `opening_hours` syntax; anything it can't read is treated as unknown instead of guessed.
 - **Generated assets.** The social preview image, the PWA icons and the media in this README are rendered from the real UI by Playwright (`MEDIA=1`), so they stay in sync with the design.

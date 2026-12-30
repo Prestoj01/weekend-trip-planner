@@ -2,6 +2,27 @@
 
 Log kept by the daily code-improvement agent. Each run adds a dated entry; the dates decide which repo the agent works on next.
 
+## 2026-12-30
+
+Lint, unit tests (95 → 97), type check, build and the full e2e suite (desktop + mobile, 62 → 72 passed) ran locally under Node 22 and passed before pushing. e2e again used the pre-installed Chromium through an uncommitted local config. The production preview was loaded headless in light and dark mode with the external APIs blocked: home, trip and compare pages rendered with no console errors and the right tab titles.
+
+Changed:
+- Compare page: picking a place that's already listed says "X is already on the list."; a full list (5) says to remove one to add another (2 e2e tests).
+- Compare page: no longer rewrites `wtp:compare:v1` on page load, only when the list or starting point changes (unit test).
+- Home: "Pick a place from the suggestions to start planning." appears when a city is typed but not chosen, and describes the disabled button. `PlaceSearch` has an optional `onQueryChange` prop (e2e test).
+- Place search: hidden status line announces "N places found" / "No places found"; the empty row is a disabled option so the listbox only holds options (unit test).
+- Activity form: a name of only spaces shows "Give this activity a name." instead of silently doing nothing; cost has max $100,000 and is clamped on save (e2e test).
+- Each route sets its own tab title (trip name, "(shared)", "Compare destinations", "Trip not found") (e2e test).
+- README mentions the compare hints, place-search announcements and tab titles.
+
+Proposal opened: #1 "Lazy-load the trip and compare pages to shrink the first-load bundle" (awaiting Prestoj01's approval).
+
+Ideas for later:
+- Main bundle is now ~118 KB gzipped; see proposal #1 (route-level `React.lazy`). Don't re-propose it.
+- Share on touch devices: cancelling the native share sheet falls through to copying the link; an `AbortError` could be treated as "user cancelled" and do nothing.
+- Place search error ("Couldn't reach the place search") has no retry button; retyping is the only way to retry.
+- The "Pick a place" hint also shows while "No places found" is open; it could say "No match — try a nearby town" in that case.
+
 ## 2026-12-24
 
 Lint, unit tests (91 → 95), type check, build and the full e2e suite (desktop + mobile, 56 → 62 passed) ran locally under Node 24 and passed before pushing. e2e again used the pre-installed Chromium through an uncommitted local config. The production preview was loaded headless with the external APIs blocked: home, trip and compare pages rendered with no console errors.
