@@ -139,6 +139,37 @@ test('compare page drops the error once every place is removed', async ({ page }
   await expect(page.getByText("Couldn't load forecasts right now.")).toBeHidden();
 });
 
+test('compare page says why a place was not added', async ({ page }) => {
+  await page.goto('./#/compare');
+  const add = page.getByLabel(/Places to compare/);
+  await add.fill('Ashe');
+  await page.getByRole('option', { name: /Asheville/ }).click();
+  await expect(page.getByRole('button', { name: 'Remove Asheville' })).toBeVisible();
+
+  await add.fill('Ashe');
+  await page.getByRole('option', { name: /Asheville/ }).click();
+  await expect(page.getByText('Asheville is already on the list.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Remove Asheville' }).click();
+  await expect(page.getByText('Asheville is already on the list.')).toBeHidden();
+});
+
+test('compare page explains the five-place limit', async ({ page }) => {
+  await page.goto('./#/compare');
+  await page.getByRole('button', { name: /Try an example/ }).click();
+  await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(4);
+  await page.getByLabel(/Places to compare/).fill('Ashe');
+  await page.getByRole('option', { name: /Ashville/ }).click();
+  await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(5);
+  await expect(page.getByText(/That's the most you can compare at once/)).toBeVisible();
+  await expect(page.getByLabel(/Places to compare/)).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Remove Ashville' }).click();
+  await expect(page.getByText(/That's the most you can compare at once/)).toBeHidden();
+  await expect(page.getByLabel(/Places to compare/)).toBeVisible();
+});
+
 test.describe('sample trip', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('./');

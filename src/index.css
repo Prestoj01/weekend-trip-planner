@@ -191,6 +191,13 @@ label {
   font-size: var(--text-sm);
   margin: var(--space-1) 0 0;
 }
+.field-note {
+  margin: var(--space-1) 0 0;
+}
+.field-note:empty {
+  /* Kept in the DOM (not display: none) so screen readers still announce it when text appears. */
+  margin: 0;
+}
 .row {
   display: flex;
   gap: var(--space-3);

@@ -56,6 +56,8 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
   const [addKey, setAddKey] = useState(0);
   const [fromKey, setFromKey] = useState(0);
   const [locating, setLocating] = useState<'idle' | 'busy' | 'denied'>('idle');
+  // Why the last pick wasn't added (already on the list). Cleared by the next change to the list.
+  const [addNote, setAddNote] = useState('');
   const [results, setResults] = useState<Results>({ status: 'idle' });
   // Bumped by "Try again" to re-run the forecast fetches.
   const [attempt, setAttempt] = useState(0);
@@ -98,11 +100,12 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
   const addPlace = (p: Place | null) => {
     setAdding(p);
     if (!p) return;
-    if (
-      !places.some((x) => Math.abs(x.lat - p.lat) < 0.01 && Math.abs(x.lon - p.lon) < 0.01) &&
-      places.length < MAX_PLACES
-    ) {
+    const duplicate = places.find((x) => Math.abs(x.lat - p.lat) < 0.01 && Math.abs(x.lon - p.lon) < 0.01);
+    if (duplicate) {
+      setAddNote(`${duplicate.name} is already on the list.`);
+    } else if (places.length < MAX_PLACES) {
       update({ places: [...places, p] });
+      setAddNote('');
     }
     setAdding(null);
     setAddKey((k) => k + 1); // reset the search box
@@ -174,9 +177,16 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
               ({places.length}/{MAX_PLACES})
             </span>
           </label>
-          {places.length < MAX_PLACES && (
+          {places.length < MAX_PLACES ? (
             <PlaceSearch key={`add-${addKey}`} id="compare-add" value={adding} onChange={addPlace} />
+          ) : (
+            <p className="muted small field-note">
+              That's the most you can compare at once. Remove a place to add another.
+            </p>
           )}
+          <p className="muted small field-note" role="status">
+            {addNote}
+          </p>
           {places.length > 0 && (
             <ul className="chips compare-chips">
               {places.map((p) => (
@@ -186,7 +196,10 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
                   <button
                     className="chip-x"
                     aria-label={`Remove ${p.name}`}
-                    onClick={() => update({ places: places.filter((x) => x !== p) })}
+                    onClick={() => {
+                      update({ places: places.filter((x) => x !== p) });
+                      setAddNote('');
+                    }}
                   >
                     <X size={13} strokeWidth={ICON_STROKE} aria-hidden />
                   </button>
