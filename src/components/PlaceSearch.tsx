@@ -104,7 +104,10 @@ export function PlaceSearch({ id, value, onChange, onQueryChange }: Props) {
       {open && (
         <ul className="combo-list" id={listId} role="listbox">
           {results.length === 0 ? (
-            <li className="combo-empty">No places found</li>
+            // A listbox may only hold options, so the empty message is a disabled one.
+            <li className="combo-empty" role="option" aria-disabled="true" aria-selected="false">
+              No places found
+            </li>
           ) : (
             results.map((p, i) => (
               <li
@@ -124,6 +127,14 @@ export function PlaceSearch({ id, value, onChange, onQueryChange }: Props) {
           )}
         </ul>
       )}
+      {/* The list itself isn't a live region, so announce how many places came back. */}
+      <span className="sr-only" role="status">
+        {!open
+          ? ''
+          : results.length === 0
+            ? 'No places found'
+            : `${results.length} ${results.length === 1 ? 'place' : 'places'} found`}
+      </span>
       {status === 'error' && <p className="field-error" role="alert">Couldn't reach the place search. Try again.</p>}
     </div>
   );

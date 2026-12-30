@@ -43,4 +43,18 @@ describe('PlaceSearch', () => {
     expect(onChange).toHaveBeenLastCalledWith(paris);
     await waitFor(() => expect(spinner(container)).toBeNull());
   });
+
+  it('announces how many places were found', async () => {
+    const paris: Place = { name: 'Paris', lat: 48.85, lon: 2.35, country: 'France' };
+    const parisTx: Place = { name: 'Paris', lat: 33.66, lon: -95.55, region: 'Texas', country: 'United States' };
+    searchPlaces.mockResolvedValueOnce([paris, parisTx]).mockResolvedValueOnce([]);
+    render(<PlaceSearch value={null} onChange={() => {}} />);
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'Pa' } });
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('2 places found'));
+    fireEvent.change(input, { target: { value: 'Pzz' } });
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('No places found'));
+    const empty = screen.getByRole('option', { name: 'No places found' });
+    expect(empty.getAttribute('aria-disabled')).toBe('true');
+  });
 });
