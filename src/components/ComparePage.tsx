@@ -1,5 +1,5 @@
 import { LocateFixed, MapPin, Trophy, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { navigate, useTempUnit } from '../hooks';
 import { fetchForecast } from '../lib/api';
 import { EXAMPLE_COMPARE, rankDestinations, type Ranked } from '../lib/compare';
@@ -62,9 +62,18 @@ export function ComparePage({ onCreate }: { onCreate: (trip: Trip) => void }) {
   // Bumped by "Try again" to re-run the forecast fetches.
   const [attempt, setAttempt] = useState(0);
 
+  // What's already in storage, so opening the page doesn't write back the list it just read.
+  const savedJson = useRef<string | null>(null);
   useEffect(() => {
+    const json = JSON.stringify({ from, places });
+    if (savedJson.current === null) {
+      savedJson.current = json;
+      return;
+    }
+    if (json === savedJson.current) return;
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ from, places }));
+      localStorage.setItem(STORE_KEY, json);
+      savedJson.current = json;
     } catch {
       // Storage full or blocked: the comparison still works for this visit.
     }
